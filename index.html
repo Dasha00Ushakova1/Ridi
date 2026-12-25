@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>RIDI — Instructions for using RIDI</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -20,7 +20,15 @@
       --border: #dbe7f3;
       --danger: #dc2626;
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+      -webkit-text-size-adjust: 100%;
+    }
+
     body {
       font-family: 'Inter', 'Noto Sans KR', 'Noto Sans Thai', sans-serif;
       color: var(--text);
@@ -32,18 +40,22 @@
       line-height: 1.65;
       min-height: 100vh;
     }
+
     header {
       background: rgba(255,255,255,0.92);
       backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border);
       position: sticky; top: 0; z-index: 100;
     }
+
     .header-top {
       max-width: 980px; margin: 0 auto; padding: 18px 20px;
       display: flex; justify-content: space-between; align-items: flex-start;
       gap: 16px; flex-wrap: wrap;
     }
-    .brand-left { flex: 1 1 320px; }
+
+    .brand-left { flex: 1 1 320px; min-width: 0; }
+
     .logo-text {
       display: inline-block; font-family: 'Montserrat', sans-serif;
       font-weight: 900; font-size: 56px; line-height: 0.95; letter-spacing: 0.04em;
@@ -56,16 +68,21 @@
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
       background-clip: text;
     }
+
     .subtitle {
       color: var(--blue-dark); font-family: 'Montserrat', sans-serif;
       font-weight: 800; font-size: 19px; margin-top: 4px;
     }
+
     .disclaimer { color: var(--muted); font-size: 12px; font-weight: 500; margin-top: 8px; }
+
     .purpose-banner { max-width: 980px; margin: 0 auto; padding: 0 20px 14px; }
+
     .purpose-box {
       background: var(--blue-soft); border: 1px solid #cce6ff;
       border-radius: 10px; padding: 11px 14px; font-size: 14px; color: #164e78;
     }
+
     .lang-select {
       appearance: none; background: #fff;
       border: 1.5px solid var(--blue); color: var(--blue-dark);
@@ -73,34 +90,49 @@
       padding: 9px 34px 9px 12px; border-radius: 8px; cursor: pointer;
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%230077cc' d='M6 8L0 0h12z'/%3E%3C/svg%3E");
       background-repeat: no-repeat; background-position: right 10px center;
+      max-width: 100%;
     }
+
     main { max-width: 860px; margin: 28px auto 64px; padding: 0 20px; }
+
     .intro-card {
       background: var(--card); border: 1px solid var(--border);
       border-radius: 12px; padding: 20px 22px; margin-bottom: 22px;
       box-shadow: 0 2px 8px rgba(15,60,110,0.04);
     }
-    .intro-card p { font-size: 16px; white-space: pre-line; }
+    .intro-card p { font-size: 16px; white-space: pre-line; overflow-wrap: anywhere; }
+
     .steps-container { display: flex; flex-direction: column; gap: 22px; }
+
     .step-card {
       background: var(--card); border: 1px solid var(--border);
       border-radius: 12px; padding: 22px 24px;
       box-shadow: 0 2px 8px rgba(15,60,110,0.04);
     }
+
     .step-header {
       display: flex; align-items: baseline; gap: 12px;
       margin-bottom: 10px; padding-bottom: 8px;
       border-bottom: 1px solid #edf4fb;
+      flex-wrap: wrap;
     }
+
     .step-number {
       font-family: 'Montserrat', sans-serif; font-size: 13px;
       font-weight: 800; color: var(--blue-dark);
       text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap;
     }
-    .step-title { font-size: 19px; font-weight: 700; color: #111827; }
-    .step-text { font-size: 15.5px; color: #273444; white-space: pre-line; }
+
+    .step-title { font-size: 19px; font-weight: 700; color: #111827; overflow-wrap: anywhere; }
+
+    .step-text {
+      font-size: 15.5px; color: #273444; white-space: pre-line;
+      overflow-wrap: anywhere; word-break: break-word;
+    }
     .step-text a { color: var(--blue-dark); font-weight: 600; text-decoration: underline; }
+
     .photo-area { margin-top: 16px; display: flex; flex-direction: column; gap: 12px; }
+
     .photo-slot {
       border: 1.5px dashed #b9d7f2; border-radius: 10px;
       background: #f8fbff; min-height: 120px;
@@ -108,50 +140,64 @@
       text-align: center; color: #6b87a3; font-size: 13px;
       padding: 14px; overflow: hidden; position: relative;
     }
+
     .photo-slot.has-photo {
       border-style: solid; border-color: var(--border);
       background: #fff; padding: 0;
     }
+
     .photo-slot img { width: 100%; height: auto; display: block; }
+
     .photo-caption { font-size: 12.5px; color: var(--muted); margin-top: 4px; text-align: center; }
+
     .feedback-box {
       margin-top: 36px; background: var(--card);
       border: 1px solid var(--border); border-radius: 12px;
       padding: 22px; text-align: center;
     }
     .feedback-box p { font-size: 15px; font-weight: 500; margin-bottom: 12px; }
+
     .twitter-btn {
-      display: inline-flex; align-items: center; gap: 8px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
       background: #111827; color: #fff; text-decoration: none;
       font-weight: 600; font-size: 14px; padding: 10px 16px; border-radius: 8px;
+      min-height: 44px;
     }
     .twitter-btn:hover { background: #1f2937; }
+
     .secret-dot {
       position: fixed; bottom: 8px; right: 8px;
       width: 12px; height: 12px; border-radius: 50%;
       background: rgba(0,119,204,0.16); border: none; cursor: pointer; z-index: 200;
     }
     .secret-dot:hover { background: rgba(0,119,204,0.45); }
+
     .modal-overlay {
       position: fixed; inset: 0; background: rgba(15,23,42,0.5);
       display: none; align-items: center; justify-content: center;
       padding: 16px; z-index: 500;
     }
     .modal-overlay.open { display: flex; }
+
     .modal {
       background: #fff; border: 1px solid var(--border); border-radius: 12px;
       width: 100%; max-width: 420px; padding: 22px;
       box-shadow: 0 16px 40px rgba(15,23,42,0.2);
+      max-height: 90vh; overflow-y: auto;
     }
+
     .modal h3 {
       font-family: 'Inter', sans-serif; font-weight: 700;
       font-size: 18px; color: #111827; margin-bottom: 14px;
     }
+
     .form-row { margin-bottom: 12px; }
+
     .form-row label {
       display: block; font-size: 13px; font-weight: 600;
       margin-bottom: 4px; color: #334155;
     }
+
     .form-row input[type="text"],
     .form-row input[type="password"],
     .form-row input[type="email"],
@@ -162,15 +208,21 @@
       border: 1px solid #cbd5e1; border-radius: 7px;
       font-family: inherit; font-size: 14px; background: #fff;
     }
+
     .form-row textarea { min-height: 90px; resize: vertical; }
+
     .btn-row { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; margin-top: 14px; }
+
     button.btn {
       border: none; border-radius: 7px; padding: 9px 14px;
       font-weight: 600; font-size: 13.5px; cursor: pointer;
+      min-height: 38px;
     }
+
     .btn-primary { background: var(--blue); color: #fff; }
     .btn-secondary { background: #edf4fb; color: var(--blue-dark); }
     .btn-danger { background: #fee2e2; color: var(--danger); }
+
     .admin-panel {
       position: fixed; top: 0; right: 0; width: 100%; max-width: 460px;
       height: 100vh; background: #fff; border-left: 1px solid var(--border);
@@ -179,26 +231,34 @@
       transform: translateX(105%); transition: transform 0.22s ease;
     }
     .admin-panel.open { transform: translateX(0); }
+
     .admin-block-list { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
+
     .admin-block-item {
       background: #f8fbff; border: 1px solid var(--border);
       padding: 8px 10px; border-radius: 8px; font-size: 13px;
       display: flex; flex-direction: column; gap: 6px;
     }
+
     .admin-block-row {
       display: flex; align-items: center; justify-content: space-between;
       gap: 6px; flex-wrap: wrap;
     }
+
     .lang-tabs { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 8px; }
+
     .lang-tab {
-      padding: 4px 9px; border-radius: 6px; border: 1px solid #cbd5e1;
+      padding: 5px 10px; border-radius: 6px; border: 1px solid #cbd5e1;
       background: #fff; font-size: 12px; font-weight: 600; cursor: pointer;
+      min-height: 32px;
     }
     .lang-tab.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+
     .admin-banner {
       background: #f0f7ff; border: 1px solid #cce6ff; color: #164e78;
       font-size: 12px; padding: 8px 10px; border-radius: 7px; margin-bottom: 12px;
     }
+
     .cloud-status {
       font-size: 12px; padding: 6px 9px; border-radius: 6px; margin-bottom: 10px;
       background: #eefaf1; color: #166534; border: 1px solid #bce9c8;
@@ -206,9 +266,139 @@
     .cloud-status.local {
       background: #fff7ed; color: #9a3412; border: 1px solid #fed7aa;
     }
-    @media (max-width: 600px) {
-      .logo-text { font-size: 44px; }
-      .subtitle { font-size: 16px; }
+
+    /* ================= МОБИЛЬНАЯ АДАПТАЦИЯ ================= */
+    @media (max-width: 768px) {
+      header {
+        position: static;
+        backdrop-filter: none;
+        background: rgba(255,255,255,0.96);
+      }
+
+      .header-top {
+        padding: 14px 14px 10px;
+        gap: 10px;
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .brand-left { flex: 1 1 auto; }
+
+      .logo-text { font-size: 42px; }
+      .subtitle { font-size: 16px; margin-top: 2px; }
+      .disclaimer { font-size: 11.5px; margin-top: 5px; }
+
+      .lang-select {
+        width: 100%;
+        padding: 11px 36px 11px 12px;
+        font-size: 15px;
+        margin-top: 2px;
+      }
+
+      .purpose-banner { padding: 0 14px 12px; }
+      .purpose-box { font-size: 13.5px; padding: 10px 12px; }
+
+      main {
+        margin: 16px auto 44px;
+        padding: 0 12px;
+      }
+
+      .intro-card {
+        padding: 15px 14px;
+        margin-bottom: 16px;
+        border-radius: 10px;
+      }
+      .intro-card p { font-size: 15px; }
+
+      .steps-container { gap: 16px; }
+
+      .step-card {
+        padding: 16px 14px;
+        border-radius: 10px;
+      }
+
+      .step-header {
+        gap: 6px;
+        margin-bottom: 8px;
+        padding-bottom: 7px;
+      }
+
+      .step-number { font-size: 11.5px; }
+      .step-title { font-size: 17px; line-height: 1.35; }
+      .step-text { font-size: 14.5px; line-height: 1.6; }
+
+      .photo-area { margin-top: 12px; gap: 10px; }
+      .photo-slot { min-height: 90px; padding: 10px; font-size: 12.5px; }
+      .photo-caption { font-size: 12px; }
+
+      .feedback-box {
+        margin-top: 24px;
+        padding: 16px 14px;
+        border-radius: 10px;
+      }
+      .feedback-box p { font-size: 14.5px; }
+
+      .twitter-btn {
+        width: 100%;
+        max-width: 300px;
+        padding: 12px 16px;
+        font-size: 14.5px;
+      }
+
+      .secret-dot {
+        width: 16px; height: 16px;
+        bottom: 10px; right: 10px;
+      }
+
+      /* Модалка и админка на мобильных */
+      .modal {
+        padding: 18px 16px;
+        border-radius: 10px;
+      }
+
+      .admin-panel {
+        max-width: 100%;
+        padding: 16px 14px calc(24px + env(safe-area-inset-bottom));
+        border-left: none;
+      }
+
+      /* 16px против автозума iOS Safari */
+      .form-row input[type="text"],
+      .form-row input[type="password"],
+      .form-row input[type="email"],
+      .form-row input[type="url"],
+      .form-row textarea,
+      .form-row select {
+        font-size: 16px;
+        padding: 10px 11px;
+      }
+
+      button.btn {
+        padding: 10px 14px;
+        font-size: 14px;
+        min-height: 42px;
+      }
+
+      .lang-tab {
+        padding: 7px 12px;
+        font-size: 13px;
+        min-height: 36px;
+      }
+
+      .admin-block-row {
+        gap: 6px;
+      }
+
+      .admin-block-row button.btn {
+        flex: 1 1 auto;
+      }
+    }
+
+    @media (max-width: 380px) {
+      .logo-text { font-size: 36px; }
+      .subtitle { font-size: 15px; }
+      .step-title { font-size: 16px; }
+      .step-text { font-size: 14px; }
     }
   </style>
 </head>
@@ -255,7 +445,7 @@
   <div class="modal">
     <h3>Secret Admin Access</h3>
     <div class="form-row" id="loginEmailRow">
-      <label for="adminEmail">Email (только если включён Supabase):</label>
+      <label for="adminEmail">Email (если включён Supabase):</label>
       <input type="email" id="adminEmail" placeholder="your@email.com" />
     </div>
     <div class="form-row">
@@ -276,7 +466,7 @@
     Изменения сохраняются в браузере. При подключённом Supabase — сразу уходят в облако и видны всем пользователям.
   </div>
   <div class="form-row">
-    <label>Twitter / X URL</label>
+    <label>Twitter URL</label>
     <input type="url" id="editTwitterUrl" />
   </div>
   <div class="form-row">
@@ -357,18 +547,15 @@
  * КОНФИГ БЭКЕНДА — ЗАПОЛНИ ПОСЛЕ НАСТРОЙКИ SUPABASE
  *******************************************************/
 const BACKEND_CONFIG = {
-  supabaseUrl: "",      // e.g. "https://xxxxx.supabase.co"
-  supabaseAnonKey: "",  // anon public key из Project Settings → API
+  supabaseUrl: "",
+  supabaseAnonKey: "",
   bucketName: "photos",
-  adminPassword: "ridi2026" // используется ТОЛЬКО если Supabase не настроен
+  adminPassword: "ridi2026"
 };
 
-const STORAGE_KEY = "ridi_guide_data_v3";
+const STORAGE_KEY = "ridi_guide_data_v4";
 const LANGS = ["en", "ru", "ko", "th", "es", "pt"];
 
-/*******************************************************
- * ДАННЫЕ ПО УМОЛЧАНИЮ (8 блоков × 6 языков)
- *******************************************************/
 const defaultData = {
   twitterUrl: "https://x.com/apttr63926",
   purpose: {
@@ -406,12 +593,12 @@ const defaultData = {
     pt: "Como eu mesma sou da Rússia, também encontrei alguns problemas, e agora vamos descobrir o que fazer e como fazer."
   },
   feedback: {
-    en: "Questions or suggestions? Contact me on Twitter / X!",
-    ru: "Есть вопросы или предложения? Напиши мне в Twitter / X!",
-    ko: "질문이나 제안이 있으신가요? Twitter / X로 연락해 주세요!",
-    th: "มีคำถามหรือข้อเสนอแนะไหม? ติดต่อฉันทาง Twitter / X!",
-    es: "¿Preguntas o sugerencias? ¡Contáctame en Twitter / X!",
-    pt: "Dúvidas ou sugestões? Fale comigo no Twitter / X!"
+    en: "Questions or suggestions? Contact me on Twitter!",
+    ru: "Есть вопросы или предложения? Напиши мне в Twitter!",
+    ko: "질문이나 제안이 있으신가요? Twitter로 연락해 주세요!",
+    th: "มีคำถามหรือข้อเสนอแนะไหม? ติดต่อฉันทาง Twitter!",
+    es: "¿Preguntas o sugerencias? ¡Contáctame en Twitter!",
+    pt: "Dúvidas ou sugestões? Fale comigo no Twitter!"
   },
   blocks: [
     {
@@ -569,9 +756,6 @@ const defaultData = {
   ]
 };
 
-/*******************************************************
- * СОСТОЯНИЕ
- *******************************************************/
 let data = JSON.parse(JSON.stringify(defaultData));
 let currentLang = localStorage.getItem("ridi_lang") || "en";
 let isAdmin = false;
@@ -591,9 +775,6 @@ const twitterFooterLink = document.getElementById("twitterFooterLink");
 const twitterHandleText = document.getElementById("twitterHandleText");
 const cloudStatus = document.getElementById("cloudStatus");
 
-/*******************************************************
- * SUPABASE INIT
- *******************************************************/
 function initSupabase() {
   if (BACKEND_CONFIG.supabaseUrl && BACKEND_CONFIG.supabaseAnonKey) {
     try {
@@ -648,9 +829,6 @@ async function saveDataToSupabase() {
   }
 }
 
-/*******************************************************
- * ЗАГРУЗКА / СОХРАНЕНИЕ
- *******************************************************/
 function loadLocalData() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -666,22 +844,22 @@ function saveData() {
   if (cloudMode) saveDataToSupabase();
 }
 
-/*******************************************************
- * УТИЛИТЫ
- *******************************************************/
 function t(obj) {
   if (!obj) return "";
   return obj[currentLang] || obj.en || "";
 }
+
 function escapeHtml(str) {
   return String(str)
     .replaceAll("&", "&amp;").replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 }
+
 function linkify(text) {
   return text.replace(/(https?:\/\/[^\s<]+)/g,
     '<a href="$1" target="_blank" rel="noopener">$1</a>');
 }
+
 function formatHandle(url) {
   try {
     const u = new URL(url);
@@ -690,9 +868,6 @@ function formatHandle(url) {
   } catch { return "@apttr63926"; }
 }
 
-/*******************************************************
- * ОТРИСОВКА САЙТА
- *******************************************************/
 function renderSite() {
   langSelect.value = currentLang;
   headerSubtitle.textContent = t(data.header.subtitle);
@@ -750,9 +925,6 @@ langSelect.addEventListener("change", e => {
   renderSite();
 });
 
-/*******************************************************
- * СЕКРЕТНЫЙ ВХОД
- *******************************************************/
 let clickCount = 0, clickTimer = null;
 document.getElementById("logoTrigger").addEventListener("click", () => {
   clickCount++;
@@ -788,7 +960,7 @@ async function tryLogin() {
 
   if (cloudMode) {
     if (!email) { alert("Введите email администратора"); return; }
-    const { data: auth, error } = await sb.auth.signInWithPassword({
+    const { error } = await sb.auth.signInWithPassword({
       email, password: pass
     });
     if (error) { alert("Неверный email или пароль: " + error.message); return; }
@@ -806,9 +978,6 @@ async function tryLogin() {
   }
 }
 
-/*******************************************************
- * АДМИН-ПАНЕЛЬ
- *******************************************************/
 const adminPanel = document.getElementById("adminPanel");
 const adminBlockList = document.getElementById("adminBlockList");
 const blockEditor = document.getElementById("blockEditor");
@@ -868,6 +1037,7 @@ function createEmptyBlock() {
     photos: []
   };
 }
+
 function insertBlockAfter(index) {
   const nb = createEmptyBlock();
   data.blocks.splice(index + 1, 0, nb);
@@ -876,6 +1046,7 @@ function insertBlockAfter(index) {
   renderAdminList();
   openBlockEditor(index + 1);
 }
+
 document.getElementById("addBlockBtn").addEventListener("click", () => {
   data.blocks.push(createEmptyBlock());
   saveData();
@@ -903,11 +1074,13 @@ function openBlockEditor(index) {
   updateLangTabsUI();
   loadBlockIntoEditor();
 }
+
 function updateLangTabsUI() {
   document.querySelectorAll("#editorLangTabs .lang-tab").forEach(btn => {
     btn.classList.toggle("active", btn.dataset.lang === editingLang);
   });
 }
+
 function loadBlockIntoEditor() {
   if (editingBlockIndex === null) return;
   const block = data.blocks[editingBlockIndex];
@@ -916,6 +1089,7 @@ function loadBlockIntoEditor() {
   document.getElementById("editBlockText").value = block.text?.[editingLang] || "";
   renderBlockPhotosAdmin();
 }
+
 document.querySelectorAll("#editorLangTabs .lang-tab").forEach(tab => {
   tab.addEventListener("click", () => {
     if (editingBlockIndex === null) return;
@@ -925,6 +1099,7 @@ document.querySelectorAll("#editorLangTabs .lang-tab").forEach(tab => {
     loadBlockIntoEditor();
   });
 });
+
 function saveEditorFieldsToMemory() {
   if (editingBlockIndex === null) return;
   const block = data.blocks[editingBlockIndex];
@@ -935,6 +1110,7 @@ function saveEditorFieldsToMemory() {
   block.title[editingLang] = document.getElementById("editBlockTitle").value;
   block.text[editingLang] = document.getElementById("editBlockText").value;
 }
+
 document.getElementById("syncAllLangsBtn").addEventListener("click", () => {
   if (editingBlockIndex === null) return;
   const block = data.blocks[editingBlockIndex];
@@ -977,6 +1153,7 @@ function renderBlockPhotosAdmin() {
     container.appendChild(row);
   });
 }
+
 document.getElementById("addPhotoSlotBtn").addEventListener("click", () => {
   if (editingBlockIndex === null) return;
   const block = data.blocks[editingBlockIndex];
@@ -1027,10 +1204,12 @@ document.getElementById("saveBlockBtn").addEventListener("click", () => {
   blockEditor.style.display = "none";
   editingBlockIndex = null;
 });
+
 document.getElementById("closeBlockEditorBtn").addEventListener("click", () => {
   blockEditor.style.display = "none";
   editingBlockIndex = null;
 });
+
 document.getElementById("deleteBlockBtn").addEventListener("click", () => {
   if (editingBlockIndex === null) return;
   if (!confirm("Удалить этот блок?")) return;
@@ -1053,9 +1232,11 @@ document.getElementById("exportJsonBtn").addEventListener("click", () => {
   a.href = url; a.download = "ridi-instructions-data.json"; a.click();
   URL.revokeObjectURL(url);
 });
+
 document.getElementById("importJsonBtn").addEventListener("click", () => {
   document.getElementById("importJsonInput").click();
 });
+
 document.getElementById("importJsonInput").addEventListener("change", e => {
   const file = e.target.files[0]; if (!file) return;
   const reader = new FileReader();
@@ -1071,13 +1252,8 @@ document.getElementById("importJsonInput").addEventListener("change", e => {
   reader.readAsText(file);
 });
 
-/*******************************************************
- * СТАРТ
- *******************************************************/
 async function init() {
   initSupabase();
-
-  // Сначала пробуем облако
   let cloudData = null;
   if (cloudMode) cloudData = await loadDataFromSupabase();
 
@@ -1087,13 +1263,10 @@ async function init() {
     data = loadLocalData();
   }
 
-  // Пробуем восстановить сессию Supabase
   if (cloudMode) {
     try {
       const { data: sess } = await sb.auth.getSession();
-      if (sess && sess.session) {
-        isAdmin = true;
-      }
+      if (sess && sess.session) isAdmin = true;
     } catch {}
   }
 
