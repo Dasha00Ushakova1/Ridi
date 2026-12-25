@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <link rel="icon" href="Без названия217_20261225213219.png" type="image/png">
+  <link rel="icon" href="Без названия217_20261225213219.png" type="image/png">
   <title>RIDI — Instructions for using RIDI</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -89,7 +89,6 @@
 
     main { max-width: 860px; margin: 28px auto 64px; padding: 0 20px; }
 
-    /* Синее окошко теперь внутри main, перед intro-card */
     .purpose-box {
       background: var(--blue-soft);
       border: 1px solid #cce6ff;
@@ -355,9 +354,9 @@
         font-size: 14.5px;
       }
 
+      /* Скрываем кружочек на мобильных */
       .secret-dot {
-        width: 16px; height: 16px;
-        bottom: 10px; right: 10px;
+        display: none !important;
       }
 
       .modal {
@@ -426,7 +425,6 @@
 </header>
 
 <main>
-  <!-- Синее окошко теперь здесь, прямо перед интро -->
   <div class="purpose-box" id="purposeBox"></div>
 
   <div class="intro-card"><p id="introText"></p></div>
@@ -474,8 +472,16 @@
     <input type="url" id="editTwitterUrl" />
   </div>
   <div class="form-row">
-    <label>Текст плашки «Цель сайта + Turning» (текущий язык)</label>
+    <label>Текст плашки «Цель сайта + Turning» (текущий язык: <span id="purposeLangLabel"></span>)</label>
     <textarea id="editPurposeText" style="min-height:70px;"></textarea>
+  </div>
+  <div class="form-row">
+    <button class="btn btn-primary" id="savePurposeBtn" type="button" style="width:100%;margin-bottom:6px;">
+      Сохранить текст цели
+    </button>
+    <button class="btn btn-secondary" id="syncPurposeBtn" type="button" style="width:100%;">
+      Синхронизировать текст цели на все языки
+    </button>
   </div>
   <hr style="margin:14px 0;border:none;border-top:1px solid var(--border);" />
   <h4 style="margin-bottom:8px;">Блоки инструкции</h4>
@@ -548,8 +554,8 @@
 
 <script>
 const BACKEND_CONFIG = {
-  supabaseUrl: "",
-  supabaseAnonKey: "",
+  supabaseUrl: "",       // <-- ВСТАВЬТЕ Project URL из Supabase
+  supabaseAnonKey: "",   // <-- ВСТАВЬТЕ anon public key из Supabase
   bucketName: "photos",
   adminPassword: "ridi2026"
 };
@@ -746,7 +752,7 @@ const defaultData = {
       },
       text: {
         en: "This block is shown only in the Russian version.",
-        ru: "Этот блок отображается только в русской версии. Сюда нужно вставить твой точный текст про российские варианты оплаты и карту Россельхозбанка (пришли мне недостающие страницы PDF — вставлю слово в слово).",
+        ru: "Этот блок отображается только в русской версии. Сюда нужно вставить твой точный текст про российские варианты оплаты и карту Россельхозбанка.",
         ko: "이 블록은 러시아어 버전에서만 표시됩니다.",
         th: "บล็อกนี้แสดงเฉพาะเวอร์ชันภาษารัสเซียเท่านั้น",
         es: "Este bloque se muestra solo en la versión en ruso.",
@@ -774,6 +780,8 @@ const headerDisclaimer = document.getElementById("headerDisclaimer");
 const purposeBox = document.getElementById("purposeBox");
 const twitterFooterLink = document.getElementById("twitterFooterLink");
 const cloudStatus = document.getElementById("cloudStatus");
+const loginEmailRow = document.getElementById("loginEmailRow");
+const purposeLangLabel = document.getElementById("purposeLangLabel");
 
 function initSupabase() {
   if (BACKEND_CONFIG.supabaseUrl && BACKEND_CONFIG.supabaseAnonKey) {
@@ -796,8 +804,11 @@ function updateCloudStatusUI() {
     cloudStatus.textContent = "Облако: подключено (Supabase). Изменения видны всем.";
     cloudStatus.classList.remove("local");
   } else {
-    cloudStatus.textContent = "Локальный режим: правки видны только в этом браузере. Подключите Supabase в коде для синхронизации.";
+    cloudStatus.textContent = "Локальный режим: правки видны только в этом браузере. Вставьте supabaseUrl и supabaseAnonKey в BACKEND_CONFIG.";
     cloudStatus.classList.add("local");
+  }
+  if (loginEmailRow) {
+    loginEmailRow.style.display = cloudMode ? "block" : "none";
   }
 }
 
@@ -818,14 +829,19 @@ async function loadDataFromSupabase() {
 }
 
 async function saveDataToSupabase() {
-  if (!sb) return;
+  if (!sb) return false;
   try {
     const { error } = await sb
       .from("site_data")
       .upsert({ id: 1, data, updated_at: new Date().toISOString() });
     if (error) throw error;
+    return true;
   } catch (e) {
     console.warn("Supabase save error", e);
+    if (isAdmin) {
+      alert("Ошибка сохранения в облако Supabase: " + (e.message || e));
+    }
+    return false;
   }
 }
 
@@ -914,6 +930,10 @@ langSelect.addEventListener("change", e => {
   currentLang = e.target.value;
   localStorage.setItem("ridi_lang", currentLang);
   renderSite();
+  if (isAdmin) {
+    document.getElementById("editPurposeText").value = data.purpose[currentLang] || "";
+    if (purposeLangLabel) purposeLangLabel.textContent = currentLang.toUpperCase();
+  }
 });
 
 let clickCount = 0, clickTimer = null;
@@ -978,6 +998,7 @@ function toggleAdminPanel(open) {
   if (open) {
     document.getElementById("editTwitterUrl").value = data.twitterUrl;
     document.getElementById("editPurposeText").value = data.purpose[currentLang] || "";
+    if (purposeLangLabel) purposeLangLabel.textContent = currentLang.toUpperCase();
     renderAdminList();
     updateCloudStatusUI();
   }
@@ -1051,10 +1072,26 @@ document.getElementById("editTwitterUrl").addEventListener("change", e => {
   saveData();
   renderSite();
 });
+
 document.getElementById("editPurposeText").addEventListener("change", e => {
   data.purpose[currentLang] = e.target.value;
   saveData();
   renderSite();
+});
+
+document.getElementById("savePurposeBtn").addEventListener("click", () => {
+  data.purpose[currentLang] = document.getElementById("editPurposeText").value;
+  saveData();
+  renderSite();
+  alert("Текст цели сохранён для языка: " + currentLang.toUpperCase());
+});
+
+document.getElementById("syncPurposeBtn").addEventListener("click", () => {
+  const val = document.getElementById("editPurposeText").value;
+  LANGS.forEach(l => { data.purpose[l] = val; });
+  saveData();
+  renderSite();
+  alert("Текст цели синхронизирован на все языки");
 });
 
 function openBlockEditor(index) {
