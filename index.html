@@ -232,6 +232,7 @@
       color: var(--blue-dark);
       margin-top: 6px;
       min-height: 16px;
+      word-break: break-word;
     }
     @media (max-width: 768px) {
       header { position: static; backdrop-filter: none; background: rgba(255,255,255,0.96); }
@@ -339,6 +340,13 @@
   <div class="cloud-status" id="cloudStatus"></div>
   <div class="admin-banner">
     Редактируй текст на нужном языке. Кнопка «Починить переводы» переведёт все русские тексты (общие и все блоки) на EN/KO/TH/ES/PT и сохранит в облако.
+  </div>
+
+  <div class="form-row">
+    <button class="btn btn-secondary" id="diagnoseSupabaseBtn" type="button" style="width:100%;margin-bottom:8px;">
+      Проверить подключение к Supabase
+    </button>
+    <div class="status-line" id="diagnoseStatus"></div>
   </div>
 
   <div class="form-row">
@@ -703,6 +711,7 @@ const generalLangLabel = document.getElementById("generalLangLabel");
 const generalStatus = document.getElementById("generalStatus");
 const blockStatus = document.getElementById("blockStatus");
 const repairStatus = document.getElementById("repairStatus");
+const diagnoseStatus = document.getElementById("diagnoseStatus");
 
 function initSupabase() {
   if (BACKEND_CONFIG.supabaseUrl && BACKEND_CONFIG.supabaseAnonKey) {
@@ -722,7 +731,7 @@ function initSupabase() {
 function updateCloudStatusUI() {
   if (!cloudStatus) return;
   if (cloudMode) {
-    cloudStatus.textContent = "Облако: подключено (Supabase). Изменения сохраняются для всех.";
+    cloudStatus.textContent = "Облако: подключено (Supabase). Если сохранение не проходит — нажмите «Проверить подключение».";
     cloudStatus.classList.remove("local");
   } else {
     cloudStatus.textContent = "Локальный режим: правки видны только в этом браузере.";
@@ -760,7 +769,7 @@ async function saveDataToSupabase(showAlert = false) {
   } catch (e) {
     console.warn("Supabase save error", e);
     if (showAlert) {
-      alert("Ошибка сохранения в Supabase: " + (e.message || e));
+      alert("Ошибка сохранения в Supabase: " + (e.message || e) + "\n\nЕсли это Failed to fetch — проверьте VPN/сеть и кнопку «Проверить подключение к Supabase».");
     }
     return false;
   }
@@ -788,6 +797,38 @@ async function saveData(showAlert = false) {
   }
   if (showAlert) alert("Сохранено локально в этом браузере.");
   return true;
+}
+
+/* ДИАГНОСТИКА SUPABASE */
+document.getElementById("diagnoseSupabaseBtn").addEventListener("click", diagnoseSupabase);
+
+async function diagnoseSupabase() {
+  diagnoseStatus.textContent = "Проверяю...";
+  const url = BACKEND_CONFIG.supabaseUrl;
+  if (!url) { diagnoseStatus.textContent = "supabaseUrl пуст"; return; }
+  const testUrl = `${url}/rest/v1/site_data?id=eq.1&select=*`;
+
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 12000);
+    const res = await fetch(testUrl, {
+      method: "GET",
+      headers: {
+        "apikey": BACKEND_CONFIG.supabaseAnonKey,
+        "Authorization": `Bearer ${BACKEND_CONFIG.supabaseAnonKey}`
+      },
+      signal: controller.signal
+    });
+    clearTimeout(timer);
+    const text = await res.text();
+    if (res.ok) {
+      diagnoseStatus.textContent = `Сеть до Supabase работает: HTTP ${res.status}. Ответ: ${text.slice(0, 160)}`;
+    } else {
+      diagnoseStatus.textContent = `Supabase ответил HTTP ${res.status}: ${text.slice(0, 200)}`;
+    }
+  } catch (err) {
+    diagnoseStatus.textContent = `Нет соединения с Supabase (${err.name}: ${err.message}). Проверьте VPN/сеть/блокировки для ${url}`;
+  }
 }
 
 /* ================= АВТОПЕРЕВОД (3 сервиса) ================= */
@@ -830,12 +871,8 @@ async function translateLine(line, from, to) {
   for (const p of providers) {
     try {
       const out = await p();
-      if (out && out.trim()) {
-        return out;
-      }
-    } catch (e) {
-      lastError = e;
-    }
+      if (out && out.trim()) return out;
+    } catch (e) { lastError = e; }
   }
   throw new Error("Не удалось перевести текст: " + (lastError?.message || "network error"));
 }
@@ -846,11 +883,8 @@ async function translateText(text, from, to) {
   const lines = text.split("\n");
   const out = [];
   for (const line of lines) {
-    if (!line.trim()) {
-      out.push(line);
-    } else {
-      out.push(await translateLine(line, from, to));
-    }
+    if (!line.trim()) out.push(line);
+    else out.push(await translateLine(line, from, to));
   }
   return out.join("\n");
 }
@@ -1093,10 +1127,12 @@ document.getElementById("repairTranslationsBtn").addEventListener("click", async
     renderAdminList();
     loadGeneralFieldsForCurrentLang();
     repairStatus.textContent = "Сохраняю в облако Supabase...";
-    await saveData(true);
-    repairStatus.textContent = "Готово! Все русские тексты переведены на EN/KO/TH/ES/PT и сохранены.";
+    const ok = await saveData(true);
+    repairStatus.textContent = ok
+      ? "Готово! Все русские тексты переведены на EN/KO/TH/ES/PT и сохранены."
+      : "Переводы сделаны, но НЕ сохранились в облако (только локально). Проверьте подключение к Supabase.";
   } catch (err) {
-    repairStatus.textContent = "Ошибка: " + err.message + ". Попробуй «Сбросить к стандартным переводам».";
+    repairStatus.textContent = "Ошибка: " + err.message;
     alert("Не удалось перевести: " + err.message);
   } finally {
     btn.disabled = false;
@@ -1127,8 +1163,10 @@ document.getElementById("saveGeneralCurrentBtn").addEventListener("click", async
   applyGeneralValuesForLang(currentLang, vals);
   renderSite();
   generalStatus.textContent = "Сохраняю...";
-  await saveData(true);
-  generalStatus.textContent = "Сохранено только для " + currentLang.toUpperCase();
+  const ok = await saveData(true);
+  generalStatus.textContent = ok
+    ? "Сохранено только для " + currentLang.toUpperCase()
+    : "НЕ сохранено в облако (сохранено локально). Проверьте сеть/VPN.";
 });
 
 document.getElementById("saveGeneralTranslateBtn").addEventListener("click", async () => {
@@ -1152,8 +1190,10 @@ document.getElementById("saveGeneralTranslateBtn").addEventListener("click", asy
     }
     renderSite();
     generalStatus.textContent = "Сохраняю в облако...";
-    await saveData(true);
-    generalStatus.textContent = "Готово! Текст переведён и сохранён для всех языков.";
+    const ok = await saveData(true);
+    generalStatus.textContent = ok
+      ? "Готово! Текст переведён и сохранён для всех языков."
+      : "Перевод выполнен, но в облако НЕ сохранилось. Проверьте Supabase/VPN.";
   } catch (err) {
     generalStatus.textContent = "Ошибка перевода: " + err.message;
   } finally {
@@ -1230,8 +1270,10 @@ document.getElementById("saveBlockCurrentBtn").addEventListener("click", async (
   renderSite();
   renderAdminList();
   blockStatus.textContent = "Сохраняю...";
-  await saveData(true);
-  blockStatus.textContent = "Сохранено только для " + editingLang.toUpperCase();
+  const ok = await saveData(true);
+  blockStatus.textContent = ok
+    ? "Сохранено только для " + editingLang.toUpperCase()
+    : "НЕ сохранено в облако (сохранено локально). Проверьте сеть/VPN.";
 });
 
 document.getElementById("saveBlockTranslateBtn").addEventListener("click", async () => {
@@ -1258,8 +1300,10 @@ document.getElementById("saveBlockTranslateBtn").addEventListener("click", async
     renderSite();
     renderAdminList();
     blockStatus.textContent = "Сохраняю в облако...";
-    await saveData(true);
-    blockStatus.textContent = "Готово! Блок переведён и сохранён для всех языков.";
+    const ok = await saveData(true);
+    blockStatus.textContent = ok
+      ? "Готово! Блок переведён и сохранён для всех языков."
+      : "Перевод готов, но в облако НЕ сохранилось (только локально).";
   } catch (err) {
     blockStatus.textContent = "Ошибка перевода: " + err.message;
   } finally {
@@ -1267,7 +1311,7 @@ document.getElementById("saveBlockTranslateBtn").addEventListener("click", async
   }
 });
 
-/* ===== ФОТО: ВЫБОР ФАЙЛА, ВСТАВКА ИЗ БУФЕРА, ЗАГРУЗКА ===== */
+/* ФОТО */
 async function uploadPhotoFile(file) {
   if (!file || !file.type || !file.type.startsWith("image/")) {
     alert("Можно вставить только изображение (PNG/JPG/WEBP/GIF).");
@@ -1302,7 +1346,7 @@ async function uploadPhotoFile(file) {
       renderBlockPhotosAdmin();
       blockStatus.textContent = ok
         ? "Фото загружено и сохранено в облако."
-        : "Фото загружено, но не удалось сохранить данные в облако.";
+        : "Фото загружено, но данные не сохранились в облако.";
     } catch (err) {
       blockStatus.textContent = "Ошибка загрузки фото: " + err.message;
       alert("Ошибка загрузки фото: " + err.message);
@@ -1377,7 +1421,7 @@ document.getElementById("pastePhotoBtn").addEventListener("click", async () => {
     return;
   }
   if (!navigator.clipboard || !navigator.clipboard.read) {
-    alert("Браузер не поддерживает кнопку чтения буфера. Просто нажмите Ctrl+V (или Cmd+V на Mac) при открытом редакторе блока.");
+    alert("Браузер не поддерживает кнопку чтения буфера. Нажмите Ctrl+V (или Cmd+V на Mac) при открытом редакторе блока.");
     return;
   }
   try {
@@ -1392,13 +1436,12 @@ document.getElementById("pastePhotoBtn").addEventListener("click", async () => {
         return;
       }
     }
-    alert("В буфере обмена нет изображения. Скопируйте картинку или скриншот и попробуйте снова.");
+    alert("В буфере обмена нет изображения.");
   } catch (err) {
-    alert("Не удалось прочитать буфер обмена: " + err.message + "\nНажмите Ctrl+V прямо в панели админки (при открытом блоке).");
+    alert("Не удалось прочитать буфер: " + err.message + "\nНажмите Ctrl+V в панели админки.");
   }
 });
 
-/* Глобальная вставка изображения через Ctrl+V */
 document.addEventListener("paste", async e => {
   if (!isAdmin || editingBlockIndex === null) return;
   const cd = e.clipboardData;
@@ -1417,9 +1460,7 @@ document.addEventListener("paste", async e => {
   const target = e.target;
   const isTextField = target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA");
   const hasText = cd.types && Array.from(cd.types).includes("text/plain");
-  if (isTextField && hasText) {
-    return; // обычный текст в поле — не мешаем
-  }
+  if (isTextField && hasText) return;
   e.preventDefault();
   await uploadPhotoFile(imageFile);
 });
