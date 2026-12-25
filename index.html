@@ -272,7 +272,15 @@
       background: #fff7ed; color: #9a3412; border: 1px solid #fed7aa;
     }
 
-    /* ================= МОБИЛЬНАЯ АДАПТАЦИЯ ================= */
+    .check-row {
+      display: flex; align-items: flex-start; gap: 8px;
+      font-size: 13px; font-weight: 500; color: #334155;
+      margin: 8px 0;
+    }
+    .check-row input[type="checkbox"] {
+      width: 18px; height: 18px; flex-shrink: 0; margin-top: 2px;
+    }
+
     @media (max-width: 768px) {
       header {
         position: static;
@@ -354,10 +362,7 @@
         font-size: 14.5px;
       }
 
-      /* Скрываем кружочек на мобильных */
-      .secret-dot {
-        display: none !important;
-      }
+      .secret-dot { display: none !important; }
 
       .modal {
         padding: 18px 16px;
@@ -426,7 +431,6 @@
 
 <main>
   <div class="purpose-box" id="purposeBox"></div>
-
   <div class="intro-card"><p id="introText"></p></div>
   <div class="steps-container" id="stepsContainer"></div>
 
@@ -446,8 +450,8 @@
 <div class="modal-overlay" id="loginModal">
   <div class="modal">
     <h3>Secret Admin Access</h3>
-   <div class="form-row" id="loginEmailRow" style="display:none;">
-      <label for="adminEmail">Email (если включён Supabase):</label>
+    <div class="form-row" id="loginEmailRow" style="display:none;">
+      <label for="adminEmail">Email:</label>
       <input type="email" id="adminEmail" placeholder="your@email.com" />
     </div>
     <div class="form-row">
@@ -465,25 +469,52 @@
   <h3 style="font-size:18px;margin-bottom:10px;">Admin Panel</h3>
   <div class="cloud-status" id="cloudStatus"></div>
   <div class="admin-banner">
-    Изменения сохраняются в браузере. При подключённом Supabase — сразу уходят в облако и видны всем пользователям.
+    Редактируйте любые тексты и блоки. Кнопка «Сохранить для всех» отправляет изменения в облако Supabase — их увидят все пользователи.
   </div>
+
   <div class="form-row">
     <label>Twitter URL</label>
     <input type="url" id="editTwitterUrl" />
   </div>
+
+  <hr style="margin:14px 0;border:none;border-top:1px solid var(--border);" />
+
+  <h4 style="margin-bottom:8px;">Общие тексты сайта (язык: <span id="generalLangLabel"></span>)</h4>
+
   <div class="form-row">
-    <label>Текст плашки «Цель сайта + Turning» (текущий язык: <span id="purposeLangLabel"></span>)</label>
+    <label>Подзаголовок в шапке</label>
+    <input type="text" id="editHeaderSubtitle" />
+  </div>
+  <div class="form-row">
+    <label>Дисклеймер под подзаголовком</label>
+    <input type="text" id="editHeaderDisclaimer" />
+  </div>
+  <div class="form-row">
+    <label>Вступительный текст («Так как я сама из России...»)</label>
+    <textarea id="editIntroText" style="min-height:70px;"></textarea>
+  </div>
+  <div class="form-row">
+    <label>Текст обратной связи («Есть вопросы...»)</label>
+    <input type="text" id="editFeedbackText" />
+  </div>
+  <div class="form-row">
+    <label>Текст синей плашки («Цель сайта + Turning»)</label>
     <textarea id="editPurposeText" style="min-height:70px;"></textarea>
   </div>
+
+  <label class="check-row">
+    <input type="checkbox" id="syncGeneralAllLangs" />
+    <span>Применить эти общие тексты ко всем языкам (EN/RU/KO/TH/ES/PT)</span>
+  </label>
+
   <div class="form-row">
-    <button class="btn btn-primary" id="savePurposeBtn" type="button" style="width:100%;margin-bottom:6px;">
-      Сохранить текст цели
-    </button>
-    <button class="btn btn-secondary" id="syncPurposeBtn" type="button" style="width:100%;">
-      Синхронизировать текст цели на все языки
+    <button class="btn btn-primary" id="saveGeneralTextsBtn" type="button" style="width:100%;">
+      Сохранить общие тексты для всех (в облако)
     </button>
   </div>
+
   <hr style="margin:14px 0;border:none;border-top:1px solid var(--border);" />
+
   <h4 style="margin-bottom:8px;">Блоки инструкции</h4>
   <div class="admin-block-list" id="adminBlockList"></div>
   <button class="btn btn-primary" id="addBlockBtn" style="width:100%;margin-bottom:14px;">
@@ -491,7 +522,8 @@
   </button>
 
   <div id="blockEditor" style="display:none;border-top:1px solid var(--border);padding-top:14px;">
-    <h4 style="margin-bottom:8px;">Редактирование блока</h4>
+    <h4 style="margin-bottom:8px;" id="blockEditorHeading">Редактирование блока</h4>
+
     <div class="form-row">
       <label>Только для русского языка?</label>
       <select id="editOnlyRu">
@@ -499,6 +531,7 @@
         <option value="yes">Да — показывать только в RU</option>
       </select>
     </div>
+
     <div class="lang-tabs" id="editorLangTabs">
       <button class="lang-tab active" data-lang="en">EN</button>
       <button class="lang-tab" data-lang="ru">RU</button>
@@ -507,6 +540,7 @@
       <button class="lang-tab" data-lang="es">ES</button>
       <button class="lang-tab" data-lang="pt">PT</button>
     </div>
+
     <div class="form-row">
       <label>Метка шага</label>
       <input type="text" id="editBlockBadge" />
@@ -516,14 +550,15 @@
       <input type="text" id="editBlockTitle" />
     </div>
     <div class="form-row">
-      <label>Текст</label>
+      <label>Текст инструкции</label>
       <textarea id="editBlockText"></textarea>
     </div>
-    <div class="form-row">
-      <button class="btn btn-secondary" id="syncAllLangsBtn" type="button" style="width:100%;">
-        Синхронизировать заголовок и текст на все языки
-      </button>
-    </div>
+
+    <label class="check-row">
+      <input type="checkbox" id="syncBlockAllLangsCheck" />
+      <span>Применить этот текст ко всем языкам (скопировать с текущего языка на EN/RU/KO/TH/ES/PT)</span>
+    </label>
+
     <div class="form-row">
       <label>Фото в блоке</label>
       <div id="blockPhotosAdmin" style="display:flex;flex-direction:column;gap:8px;margin-bottom:8px;"></div>
@@ -534,10 +569,11 @@
         </button>
       </div>
     </div>
+
     <div class="btn-row">
       <button class="btn btn-danger" id="deleteBlockBtn" type="button">Удалить</button>
       <button class="btn btn-secondary" id="closeBlockEditorBtn" type="button">Закрыть</button>
-      <button class="btn btn-primary" id="saveBlockBtn" type="button">Сохранить</button>
+      <button class="btn btn-primary" id="saveBlockBtn" type="button">Сохранить для всех (в облако)</button>
     </div>
   </div>
 
@@ -780,8 +816,7 @@ const headerDisclaimer = document.getElementById("headerDisclaimer");
 const purposeBox = document.getElementById("purposeBox");
 const twitterFooterLink = document.getElementById("twitterFooterLink");
 const cloudStatus = document.getElementById("cloudStatus");
-const loginEmailRow = document.getElementById("loginEmailRow");
-const purposeLangLabel = document.getElementById("purposeLangLabel");
+const generalLangLabel = document.getElementById("generalLangLabel");
 
 function initSupabase() {
   if (BACKEND_CONFIG.supabaseUrl && BACKEND_CONFIG.supabaseAnonKey) {
@@ -801,14 +836,11 @@ function initSupabase() {
 function updateCloudStatusUI() {
   if (!cloudStatus) return;
   if (cloudMode) {
-    cloudStatus.textContent = "Облако: подключено (Supabase). Изменения видны всем.";
+    cloudStatus.textContent = "Облако: подключено (Supabase). Изменения сохраняются для всех.";
     cloudStatus.classList.remove("local");
   } else {
-    cloudStatus.textContent = "Локальный режим: правки видны только в этом браузере. Вставьте supabaseUrl и supabaseAnonKey в BACKEND_CONFIG.";
+    cloudStatus.textContent = "Локальный режим: правки видны только в этом браузере.";
     cloudStatus.classList.add("local");
-  }
-  if (loginEmailRow) {
-    loginEmailRow.style.display = cloudMode ? "block" : "none";
   }
 }
 
@@ -828,18 +860,21 @@ async function loadDataFromSupabase() {
   }
 }
 
-async function saveDataToSupabase() {
-  if (!sb) return false;
+async function saveDataToSupabase(showAlert = false) {
+  if (!sb) {
+    if (showAlert) alert("Supabase не настроен (нет URL/ключа).");
+    return false;
+  }
   try {
     const { error } = await sb
       .from("site_data")
-      .upsert({ id: 1, data, updated_at: new Date().toISOString() });
+      .upsert({ id: 1, data, updated_at: new Date().toISOString() }, { onConflict: "id" });
     if (error) throw error;
     return true;
   } catch (e) {
     console.warn("Supabase save error", e);
-    if (isAdmin) {
-      alert("Ошибка сохранения в облако Supabase: " + (e.message || e));
+    if (showAlert) {
+      alert("Ошибка сохранения в Supabase: " + (e.message || e));
     }
     return false;
   }
@@ -849,15 +884,24 @@ function loadLocalData() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return JSON.parse(JSON.stringify(defaultData));
-    return JSON.parse(raw);
+    const parsed = JSON.parse(raw);
+    return { ...JSON.parse(JSON.stringify(defaultData)), ...parsed };
   } catch {
     return JSON.parse(JSON.stringify(defaultData));
   }
 }
 
-function saveData() {
+async function saveData(showAlert = false) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-  if (cloudMode) saveDataToSupabase();
+  if (cloudMode) {
+    const ok = await saveDataToSupabase(showAlert);
+    if (ok && showAlert) {
+      alert("Сохранено в облако Supabase! Изменения видны всем пользователям.");
+    }
+    return ok;
+  }
+  if (showAlert) alert("Сохранено локально в этом браузере.");
+  return true;
 }
 
 function t(obj) {
@@ -926,13 +970,21 @@ function renderSite() {
   });
 }
 
+function loadGeneralFieldsForCurrentLang() {
+  if (generalLangLabel) generalLangLabel.textContent = currentLang.toUpperCase();
+  document.getElementById("editHeaderSubtitle").value = data.header.subtitle[currentLang] || "";
+  document.getElementById("editHeaderDisclaimer").value = data.header.disclaimer[currentLang] || "";
+  document.getElementById("editIntroText").value = data.intro[currentLang] || "";
+  document.getElementById("editFeedbackText").value = data.feedback[currentLang] || "";
+  document.getElementById("editPurposeText").value = data.purpose[currentLang] || "";
+}
+
 langSelect.addEventListener("change", e => {
   currentLang = e.target.value;
   localStorage.setItem("ridi_lang", currentLang);
   renderSite();
   if (isAdmin) {
-    document.getElementById("editPurposeText").value = data.purpose[currentLang] || "";
-    if (purposeLangLabel) purposeLangLabel.textContent = currentLang.toUpperCase();
+    loadGeneralFieldsForCurrentLang();
   }
 });
 
@@ -965,9 +1017,8 @@ document.getElementById("adminPassword").addEventListener("keydown", e => {
   if (e.key === "Enter") tryLogin();
 });
 
-async function tryLogin() {
+function tryLogin() {
   const pass = document.getElementById("adminPassword").value;
-
   if (pass === BACKEND_CONFIG.adminPassword) {
     isAdmin = true;
     document.getElementById("loginModal").classList.remove("open");
@@ -985,8 +1036,7 @@ function toggleAdminPanel(open) {
   adminPanel.classList.toggle("open", open);
   if (open) {
     document.getElementById("editTwitterUrl").value = data.twitterUrl;
-    document.getElementById("editPurposeText").value = data.purpose[currentLang] || "";
-    if (purposeLangLabel) purposeLangLabel.textContent = currentLang.toUpperCase();
+    loadGeneralFieldsForCurrentLang();
     renderAdminList();
     updateCloudStatusUI();
   }
@@ -1022,7 +1072,7 @@ function moveBlock(index, dir) {
   const tmp = data.blocks[index];
   data.blocks[index] = data.blocks[target];
   data.blocks[target] = tmp;
-  saveData();
+  saveData(false);
   renderSite();
   renderAdminList();
 }
@@ -1041,7 +1091,7 @@ function createEmptyBlock() {
 function insertBlockAfter(index) {
   const nb = createEmptyBlock();
   data.blocks.splice(index + 1, 0, nb);
-  saveData();
+  saveData(false);
   renderSite();
   renderAdminList();
   openBlockEditor(index + 1);
@@ -1049,46 +1099,58 @@ function insertBlockAfter(index) {
 
 document.getElementById("addBlockBtn").addEventListener("click", () => {
   data.blocks.push(createEmptyBlock());
-  saveData();
+  saveData(false);
   renderSite();
   renderAdminList();
   openBlockEditor(data.blocks.length - 1);
 });
 
-document.getElementById("editTwitterUrl").addEventListener("change", e => {
+document.getElementById("editTwitterUrl").addEventListener("change", async e => {
   data.twitterUrl = e.target.value.trim() || defaultData.twitterUrl;
-  saveData();
+  await saveData(false);
   renderSite();
 });
 
-document.getElementById("editPurposeText").addEventListener("change", e => {
-  data.purpose[currentLang] = e.target.value;
-  saveData();
-  renderSite();
-});
+document.getElementById("saveGeneralTextsBtn").addEventListener("click", async () => {
+  const subtitleVal = document.getElementById("editHeaderSubtitle").value;
+  const disclaimerVal = document.getElementById("editHeaderDisclaimer").value;
+  const introVal = document.getElementById("editIntroText").value;
+  const feedbackVal = document.getElementById("editFeedbackText").value;
+  const purposeVal = document.getElementById("editPurposeText").value;
+  const syncAll = document.getElementById("syncGeneralAllLangs").checked;
 
-document.getElementById("savePurposeBtn").addEventListener("click", () => {
-  data.purpose[currentLang] = document.getElementById("editPurposeText").value;
-  saveData();
-  renderSite();
-  alert("Текст цели сохранён для языка: " + currentLang.toUpperCase());
-});
+  if (syncAll) {
+    LANGS.forEach(l => {
+      data.header.subtitle[l] = subtitleVal;
+      data.header.disclaimer[l] = disclaimerVal;
+      data.intro[l] = introVal;
+      data.feedback[l] = feedbackVal;
+      data.purpose[l] = purposeVal;
+    });
+  } else {
+    data.header.subtitle[currentLang] = subtitleVal;
+    data.header.disclaimer[currentLang] = disclaimerVal;
+    data.intro[currentLang] = introVal;
+    data.feedback[currentLang] = feedbackVal;
+    data.purpose[currentLang] = purposeVal;
+  }
 
-document.getElementById("syncPurposeBtn").addEventListener("click", () => {
-  const val = document.getElementById("editPurposeText").value;
-  LANGS.forEach(l => { data.purpose[l] = val; });
-  saveData();
   renderSite();
-  alert("Текст цели синхронизирован на все языки");
+  await saveData(true);
 });
 
 function openBlockEditor(index) {
+  if (editingBlockIndex !== null && editingBlockIndex !== index) {
+    saveEditorFieldsToMemory();
+  }
   editingBlockIndex = index;
   editingLang = currentLang;
   blockEditor.style.display = "block";
   document.getElementById("editOnlyRu").value = data.blocks[index].onlyRu ? "yes" : "no";
+  document.getElementById("syncBlockAllLangsCheck").checked = false;
   updateLangTabsUI();
   loadBlockIntoEditor();
+  blockEditor.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 
 function updateLangTabsUI() {
@@ -1100,6 +1162,8 @@ function updateLangTabsUI() {
 function loadBlockIntoEditor() {
   if (editingBlockIndex === null) return;
   const block = data.blocks[editingBlockIndex];
+  document.getElementById("blockEditorHeading").textContent =
+    `Редактирование блока #${editingBlockIndex + 1} (язык вкладки: ${editingLang.toUpperCase()})`;
   document.getElementById("editBlockBadge").value = block.badge?.[editingLang] || "";
   document.getElementById("editBlockTitle").value = block.title?.[editingLang] || "";
   document.getElementById("editBlockText").value = block.text?.[editingLang] || "";
@@ -1127,20 +1191,20 @@ function saveEditorFieldsToMemory() {
   block.text[editingLang] = document.getElementById("editBlockText").value;
 }
 
-document.getElementById("syncAllLangsBtn").addEventListener("click", () => {
+document.getElementById("syncAllLangsBtn")?.addEventListener("click", async () => {
   if (editingBlockIndex === null) return;
+  saveEditorFieldsToMemory();
   const block = data.blocks[editingBlockIndex];
-  const badgeVal = document.getElementById("editBlockBadge").value;
-  const titleVal = document.getElementById("editBlockTitle").value;
-  const textVal = document.getElementById("editBlockText").value;
+  const badgeVal = block.badge[editingLang] || "";
+  const titleVal = block.title[editingLang] || "";
+  const textVal = block.text[editingLang] || "";
   LANGS.forEach(l => {
     block.badge[l] = badgeVal;
     block.title[l] = titleVal;
     block.text[l] = textVal;
   });
-  saveData();
   renderSite();
-  alert("Синхронизировано на все языки");
+  await saveData(true);
 });
 
 function renderBlockPhotosAdmin() {
@@ -1160,22 +1224,29 @@ function renderBlockPhotosAdmin() {
         <button class="btn btn-danger" style="padding:4px 8px;font-size:12px;">Удалить слот</button>
       </div>
     `;
-    row.querySelector("input").addEventListener("change", e => {
-      ph.caption = e.target.value; saveData(); renderSite();
+    row.querySelector("input").addEventListener("change", async e => {
+      ph.caption = e.target.value;
+      await saveData(false);
+      renderSite();
     });
-    row.querySelector("button").addEventListener("click", () => {
-      block.photos.splice(pIdx, 1); saveData(); renderSite(); renderBlockPhotosAdmin();
+    row.querySelector("button").addEventListener("click", async () => {
+      block.photos.splice(pIdx, 1);
+      await saveData(false);
+      renderSite();
+      renderBlockPhotosAdmin();
     });
     container.appendChild(row);
   });
 }
 
-document.getElementById("addPhotoSlotBtn").addEventListener("click", () => {
+document.getElementById("addPhotoSlotBtn").addEventListener("click", async () => {
   if (editingBlockIndex === null) return;
   const block = data.blocks[editingBlockIndex];
   if (!Array.isArray(block.photos)) block.photos = [];
   block.photos.push({ url: "", caption: "" });
-  saveData(); renderSite(); renderBlockPhotosAdmin();
+  await saveData(false);
+  renderSite();
+  renderBlockPhotosAdmin();
 });
 
 document.getElementById("newPhotoInput").addEventListener("change", async e => {
@@ -1196,27 +1267,44 @@ document.getElementById("newPhotoInput").addEventListener("change", async e => {
       const publicUrl = urlData.publicUrl;
       if (emptySlot) emptySlot.url = publicUrl;
       else block.photos.push({ url: publicUrl, caption: "" });
-      saveData(); renderSite(); renderBlockPhotosAdmin();
+      await saveData(true);
+      renderSite();
+      renderBlockPhotosAdmin();
     } catch (err) {
-      alert("Ошибка загрузки фото: " + err.message);
+      alert("Ошибка загрузки фото: " + err.message + "\nПроверьте политики Storage в Supabase.");
     }
   } else {
     const reader = new FileReader();
-    reader.onload = () => {
+    reader.onload = async () => {
       if (emptySlot) emptySlot.url = reader.result;
       else block.photos.push({ url: reader.result, caption: "" });
-      saveData(); renderSite(); renderBlockPhotosAdmin();
+      await saveData(false);
+      renderSite();
+      renderBlockPhotosAdmin();
     };
     reader.readAsDataURL(file);
   }
   e.target.value = "";
 });
 
-document.getElementById("saveBlockBtn").addEventListener("click", () => {
+document.getElementById("saveBlockBtn").addEventListener("click", async () => {
   if (editingBlockIndex === null) return;
   saveEditorFieldsToMemory();
-  data.blocks[editingBlockIndex].onlyRu = document.getElementById("editOnlyRu").value === "yes";
-  saveData(); renderSite(); renderAdminList();
+  const block = data.blocks[editingBlockIndex];
+  if (document.getElementById("syncBlockAllLangsCheck").checked) {
+    const badgeVal = block.badge[editingLang] || "";
+    const titleVal = block.title[editingLang] || "";
+    const textVal = block.text[editingLang] || "";
+    LANGS.forEach(l => {
+      block.badge[l] = badgeVal;
+      block.title[l] = titleVal;
+      block.text[l] = textVal;
+    });
+  }
+  block.onlyRu = document.getElementById("editOnlyRu").value === "yes";
+  renderSite();
+  renderAdminList();
+  await saveData(true);
   blockEditor.style.display = "none";
   editingBlockIndex = null;
 });
@@ -1226,18 +1314,19 @@ document.getElementById("closeBlockEditorBtn").addEventListener("click", () => {
   editingBlockIndex = null;
 });
 
-document.getElementById("deleteBlockBtn").addEventListener("click", () => {
+document.getElementById("deleteBlockBtn").addEventListener("click", async () => {
   if (editingBlockIndex === null) return;
   if (!confirm("Удалить этот блок?")) return;
   data.blocks.splice(editingBlockIndex, 1);
-  saveData(); renderSite(); renderAdminList();
+  renderSite();
+  renderAdminList();
+  await saveData(true);
   blockEditor.style.display = "none";
   editingBlockIndex = null;
 });
 
-document.getElementById("logoutAdminBtn").addEventListener("click", async () => {
+document.getElementById("logoutAdminBtn").addEventListener("click", () => {
   isAdmin = false;
-  if (cloudMode) { try { await sb.auth.signOut(); } catch {} }
   toggleAdminPanel(false);
 });
 
@@ -1256,13 +1345,15 @@ document.getElementById("importJsonBtn").addEventListener("click", () => {
 document.getElementById("importJsonInput").addEventListener("change", e => {
   const file = e.target.files[0]; if (!file) return;
   const reader = new FileReader();
-  reader.onload = () => {
+  reader.onload = async () => {
     try {
       const imported = JSON.parse(reader.result);
       if (!imported.blocks) throw new Error("Invalid format");
       data = imported;
-      saveData(); renderSite(); renderAdminList();
-      alert("Данные импортированы");
+      renderSite();
+      renderAdminList();
+      loadGeneralFieldsForCurrentLang();
+      await saveData(true);
     } catch (err) { alert("Ошибка импорта: " + err.message); }
   };
   reader.readAsText(file);
@@ -1274,16 +1365,9 @@ async function init() {
   if (cloudMode) cloudData = await loadDataFromSupabase();
 
   if (cloudData && cloudData.blocks) {
-    data = cloudData;
+    data = { ...JSON.parse(JSON.stringify(defaultData)), ...cloudData };
   } else {
     data = loadLocalData();
-  }
-
-  if (cloudMode) {
-    try {
-      const { data: sess } = await sb.auth.getSession();
-      if (sess && sess.session) isAdmin = true;
-    } catch {}
   }
 
   renderSite();
