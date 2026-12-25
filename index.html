@@ -7,6 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@800;900&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Sans+Thai:wght@400;500;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --blue: #0099ff;
@@ -15,15 +16,11 @@
       --text: #1f2937;
       --muted: #64748b;
       --bg: #f6f9fc;
-      --grid: #e2eefb;
       --card: #ffffff;
       --border: #dbe7f3;
       --danger: #dc2626;
-      --success: #16a34a;
     }
-
     * { box-sizing: border-box; margin: 0; padding: 0; }
-
     body {
       font-family: 'Inter', 'Noto Sans KR', 'Noto Sans Thai', sans-serif;
       color: var(--text);
@@ -35,417 +32,180 @@
       line-height: 1.65;
       min-height: 100vh;
     }
-
-    /* HEADER */
     header {
-      background: rgba(255, 255, 255, 0.92);
+      background: rgba(255,255,255,0.92);
       backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-      z-index: 100;
+      position: sticky; top: 0; z-index: 100;
     }
-
     .header-top {
-      max-width: 980px;
-      margin: 0 auto;
-      padding: 18px 20px;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 16px;
-      flex-wrap: wrap;
+      max-width: 980px; margin: 0 auto; padding: 18px 20px;
+      display: flex; justify-content: space-between; align-items: flex-start;
+      gap: 16px; flex-wrap: wrap;
     }
-
     .brand-left { flex: 1 1 320px; }
-
     .logo-text {
-      display: inline-block;
-      font-family: 'Montserrat', sans-serif;
-      font-weight: 900;
-      font-size: 56px;
-      line-height: 0.95;
-      letter-spacing: 0.04em;
-      cursor: pointer;
-      user-select: none;
+      display: inline-block; font-family: 'Montserrat', sans-serif;
+      font-weight: 900; font-size: 56px; line-height: 0.95; letter-spacing: 0.04em;
+      cursor: pointer; user-select: none;
       background-color: var(--blue);
       background-image:
         linear-gradient(rgba(255,255,255,0.42) 1px, transparent 1px),
         linear-gradient(90deg, rgba(255,255,255,0.42) 1px, transparent 1px);
       background-size: 12px 12px;
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
       background-clip: text;
     }
-
     .subtitle {
-      color: var(--blue-dark);
-      font-family: 'Montserrat', sans-serif;
-      font-weight: 800;
-      font-size: 19px;
-      margin-top: 4px;
+      color: var(--blue-dark); font-family: 'Montserrat', sans-serif;
+      font-weight: 800; font-size: 19px; margin-top: 4px;
     }
-
-    .disclaimer {
-      color: var(--muted);
-      font-size: 12px;
-      font-weight: 500;
-      margin-top: 8px;
-    }
-
-    .purpose-banner {
-      max-width: 980px;
-      margin: 0 auto;
-      padding: 0 20px 14px;
-    }
-
+    .disclaimer { color: var(--muted); font-size: 12px; font-weight: 500; margin-top: 8px; }
+    .purpose-banner { max-width: 980px; margin: 0 auto; padding: 0 20px 14px; }
     .purpose-box {
-      background: var(--blue-soft);
-      border: 1px solid #cce6ff;
-      border-radius: 10px;
-      padding: 11px 14px;
-      font-size: 14px;
-      color: #164e78;
+      background: var(--blue-soft); border: 1px solid #cce6ff;
+      border-radius: 10px; padding: 11px 14px; font-size: 14px; color: #164e78;
     }
-
-    .purpose-box strong { color: #0b3a5c; }
-
     .lang-select {
-      appearance: none;
-      background: #fff;
-      border: 1.5px solid var(--blue);
-      color: var(--blue-dark);
-      font-weight: 600;
-      font-size: 14px;
-      padding: 9px 34px 9px 12px;
-      border-radius: 8px;
-      cursor: pointer;
+      appearance: none; background: #fff;
+      border: 1.5px solid var(--blue); color: var(--blue-dark);
+      font-weight: 600; font-size: 14px;
+      padding: 9px 34px 9px 12px; border-radius: 8px; cursor: pointer;
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%230077cc' d='M6 8L0 0h12z'/%3E%3C/svg%3E");
-      background-repeat: no-repeat;
-      background-position: right 10px center;
+      background-repeat: no-repeat; background-position: right 10px center;
     }
-
-    /* MAIN */
-    main {
-      max-width: 860px;
-      margin: 28px auto 64px;
-      padding: 0 20px;
-    }
-
+    main { max-width: 860px; margin: 28px auto 64px; padding: 0 20px; }
     .intro-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 20px 22px;
-      margin-bottom: 22px;
-      box-shadow: 0 2px 8px rgba(15, 60, 110, 0.04);
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 20px 22px; margin-bottom: 22px;
+      box-shadow: 0 2px 8px rgba(15,60,110,0.04);
     }
-
-    .intro-card p {
-      font-size: 16px;
-      white-space: pre-line;
-    }
-
-    .steps-container {
-      display: flex;
-      flex-direction: column;
-      gap: 22px;
-    }
-
+    .intro-card p { font-size: 16px; white-space: pre-line; }
+    .steps-container { display: flex; flex-direction: column; gap: 22px; }
     .step-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 22px 24px;
-      box-shadow: 0 2px 8px rgba(15, 60, 110, 0.04);
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 22px 24px;
+      box-shadow: 0 2px 8px rgba(15,60,110,0.04);
     }
-
     .step-header {
-      display: flex;
-      align-items: baseline;
-      gap: 12px;
-      margin-bottom: 10px;
-      padding-bottom: 8px;
+      display: flex; align-items: baseline; gap: 12px;
+      margin-bottom: 10px; padding-bottom: 8px;
       border-bottom: 1px solid #edf4fb;
     }
-
     .step-number {
-      font-family: 'Montserrat', sans-serif;
-      font-size: 13px;
-      font-weight: 800;
-      color: var(--blue-dark);
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      white-space: nowrap;
+      font-family: 'Montserrat', sans-serif; font-size: 13px;
+      font-weight: 800; color: var(--blue-dark);
+      text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap;
     }
-
-    .step-title {
-      font-size: 19px;
-      font-weight: 700;
-      color: #111827;
-    }
-
-    .step-text {
-      font-size: 15.5px;
-      color: #273444;
-      white-space: pre-line;
-    }
-
-    .step-text a {
-      color: var(--blue-dark);
-      font-weight: 600;
-      text-decoration: underline;
-    }
-
-    /* ФОТО-СЛОТЫ ПОСЛЕ ТЕКСТА */
-    .photo-area {
-      margin-top: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
+    .step-title { font-size: 19px; font-weight: 700; color: #111827; }
+    .step-text { font-size: 15.5px; color: #273444; white-space: pre-line; }
+    .step-text a { color: var(--blue-dark); font-weight: 600; text-decoration: underline; }
+    .photo-area { margin-top: 16px; display: flex; flex-direction: column; gap: 12px; }
     .photo-slot {
-      border: 1.5px dashed #b9d7f2;
-      border-radius: 10px;
-      background: #f8fbff;
-      min-height: 120px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      color: #6b87a3;
-      font-size: 13px;
-      padding: 14px;
-      overflow: hidden;
-      position: relative;
+      border: 1.5px dashed #b9d7f2; border-radius: 10px;
+      background: #f8fbff; min-height: 120px;
+      display: flex; align-items: center; justify-content: center;
+      text-align: center; color: #6b87a3; font-size: 13px;
+      padding: 14px; overflow: hidden; position: relative;
     }
-
     .photo-slot.has-photo {
-      border-style: solid;
-      border-color: var(--border);
-      background: #fff;
-      padding: 0;
+      border-style: solid; border-color: var(--border);
+      background: #fff; padding: 0;
     }
-
-    .photo-slot img {
-      width: 100%;
-      height: auto;
-      display: block;
-    }
-
-    .photo-caption {
-      font-size: 12.5px;
-      color: var(--muted);
-      margin-top: 4px;
-      text-align: center;
-    }
-
-    /* FOOTER / FEEDBACK */
+    .photo-slot img { width: 100%; height: auto; display: block; }
+    .photo-caption { font-size: 12.5px; color: var(--muted); margin-top: 4px; text-align: center; }
     .feedback-box {
-      margin-top: 36px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 22px;
-      text-align: center;
+      margin-top: 36px; background: var(--card);
+      border: 1px solid var(--border); border-radius: 12px;
+      padding: 22px; text-align: center;
     }
-
-    .feedback-box p {
-      font-size: 15px;
-      font-weight: 500;
-      margin-bottom: 12px;
-    }
-
+    .feedback-box p { font-size: 15px; font-weight: 500; margin-bottom: 12px; }
     .twitter-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: #111827;
-      color: #fff;
-      text-decoration: none;
-      font-weight: 600;
-      font-size: 14px;
-      padding: 10px 16px;
-      border-radius: 8px;
+      display: inline-flex; align-items: center; gap: 8px;
+      background: #111827; color: #fff; text-decoration: none;
+      font-weight: 600; font-size: 14px; padding: 10px 16px; border-radius: 8px;
     }
-
     .twitter-btn:hover { background: #1f2937; }
-
-    /* ADMIN SECRET TRIGGER */
     .secret-dot {
-      position: fixed;
-      bottom: 8px;
-      right: 8px;
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      background: rgba(0, 119, 204, 0.16);
-      border: none;
-      cursor: pointer;
-      z-index: 200;
+      position: fixed; bottom: 8px; right: 8px;
+      width: 12px; height: 12px; border-radius: 50%;
+      background: rgba(0,119,204,0.16); border: none; cursor: pointer; z-index: 200;
     }
-
-    .secret-dot:hover { background: rgba(0, 119, 204, 0.45); }
-
-    /* MODAL LOGIN */
+    .secret-dot:hover { background: rgba(0,119,204,0.45); }
     .modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.5);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 500;
+      position: fixed; inset: 0; background: rgba(15,23,42,0.5);
+      display: none; align-items: center; justify-content: center;
+      padding: 16px; z-index: 500;
     }
-
     .modal-overlay.open { display: flex; }
-
     .modal {
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      width: 100%;
-      max-width: 420px;
-      padding: 22px;
-      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.2);
+      background: #fff; border: 1px solid var(--border); border-radius: 12px;
+      width: 100%; max-width: 420px; padding: 22px;
+      box-shadow: 0 16px 40px rgba(15,23,42,0.2);
     }
-
     .modal h3 {
-      font-family: 'Inter', sans-serif;
-      font-weight: 700;
-      font-size: 18px;
-      color: #111827;
-      margin-bottom: 14px;
+      font-family: 'Inter', sans-serif; font-weight: 700;
+      font-size: 18px; color: #111827; margin-bottom: 14px;
     }
-
     .form-row { margin-bottom: 12px; }
-
     .form-row label {
-      display: block;
-      font-size: 13px;
-      font-weight: 600;
-      margin-bottom: 4px;
-      color: #334155;
+      display: block; font-size: 13px; font-weight: 600;
+      margin-bottom: 4px; color: #334155;
     }
-
     .form-row input[type="text"],
     .form-row input[type="password"],
+    .form-row input[type="email"],
     .form-row input[type="url"],
     .form-row textarea,
     .form-row select {
-      width: 100%;
-      padding: 9px 11px;
-      border: 1px solid #cbd5e1;
-      border-radius: 7px;
-      font-family: inherit;
-      font-size: 14px;
-      background: #fff;
+      width: 100%; padding: 9px 11px;
+      border: 1px solid #cbd5e1; border-radius: 7px;
+      font-family: inherit; font-size: 14px; background: #fff;
     }
-
     .form-row textarea { min-height: 90px; resize: vertical; }
-
-    .btn-row {
-      display: flex;
-      gap: 8px;
-      justify-content: flex-end;
-      flex-wrap: wrap;
-      margin-top: 14px;
-    }
-
+    .btn-row { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; margin-top: 14px; }
     button.btn {
-      border: none;
-      border-radius: 7px;
-      padding: 9px 14px;
-      font-weight: 600;
-      font-size: 13.5px;
-      cursor: pointer;
+      border: none; border-radius: 7px; padding: 9px 14px;
+      font-weight: 600; font-size: 13.5px; cursor: pointer;
     }
-
     .btn-primary { background: var(--blue); color: #fff; }
     .btn-secondary { background: #edf4fb; color: var(--blue-dark); }
     .btn-danger { background: #fee2e2; color: var(--danger); }
-
-    /* ADMIN PANEL */
     .admin-panel {
-      position: fixed;
-      top: 0;
-      right: 0;
-      width: 100%;
-      max-width: 460px;
-      height: 100vh;
-      background: #fff;
-      border-left: 1px solid var(--border);
-      z-index: 450;
-      padding: 20px;
-      overflow-y: auto;
-      box-shadow: -10px 0 30px rgba(15, 23, 42, 0.12);
-      transform: translateX(105%);
-      transition: transform 0.22s ease;
+      position: fixed; top: 0; right: 0; width: 100%; max-width: 460px;
+      height: 100vh; background: #fff; border-left: 1px solid var(--border);
+      z-index: 450; padding: 20px; overflow-y: auto;
+      box-shadow: -10px 0 30px rgba(15,23,42,0.12);
+      transform: translateX(105%); transition: transform 0.22s ease;
     }
-
     .admin-panel.open { transform: translateX(0); }
-
-    .admin-block-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin: 12px 0;
-    }
-
+    .admin-block-list { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
     .admin-block-item {
-      background: #f8fbff;
-      border: 1px solid var(--border);
-      padding: 8px 10px;
-      border-radius: 8px;
-      font-size: 13px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
+      background: #f8fbff; border: 1px solid var(--border);
+      padding: 8px 10px; border-radius: 8px; font-size: 13px;
+      display: flex; flex-direction: column; gap: 6px;
     }
-
     .admin-block-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      flex-wrap: wrap;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 6px; flex-wrap: wrap;
     }
-
-    .lang-tabs {
-      display: flex;
-      gap: 5px;
-      flex-wrap: wrap;
-      margin-bottom: 8px;
-    }
-
+    .lang-tabs { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 8px; }
     .lang-tab {
-      padding: 4px 9px;
-      border-radius: 6px;
-      border: 1px solid #cbd5e1;
-      background: #fff;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
+      padding: 4px 9px; border-radius: 6px; border: 1px solid #cbd5e1;
+      background: #fff; font-size: 12px; font-weight: 600; cursor: pointer;
     }
-
-    .lang-tab.active {
-      background: var(--blue);
-      color: #fff;
-      border-color: var(--blue);
-    }
-
+    .lang-tab.active { background: var(--blue); color: #fff; border-color: var(--blue); }
     .admin-banner {
-      background: #f0f7ff;
-      border: 1px solid #cce6ff;
-      color: #164e78;
-      font-size: 12px;
-      padding: 8px 10px;
-      border-radius: 7px;
-      margin-bottom: 12px;
+      background: #f0f7ff; border: 1px solid #cce6ff; color: #164e78;
+      font-size: 12px; padding: 8px 10px; border-radius: 7px; margin-bottom: 12px;
     }
-
+    .cloud-status {
+      font-size: 12px; padding: 6px 9px; border-radius: 6px; margin-bottom: 10px;
+      background: #eefaf1; color: #166534; border: 1px solid #bce9c8;
+    }
+    .cloud-status.local {
+      background: #fff7ed; color: #9a3412; border: 1px solid #fed7aa;
+    }
     @media (max-width: 600px) {
       .logo-text { font-size: 44px; }
       .subtitle { font-size: 16px; }
@@ -461,7 +221,6 @@
       <div class="subtitle" id="headerSubtitle"></div>
       <div class="disclaimer" id="headerDisclaimer"></div>
     </div>
-
     <select class="lang-select" id="langSelect" aria-label="Language">
       <option value="en">EN — English</option>
       <option value="ru">RU — Русский</option>
@@ -471,19 +230,14 @@
       <option value="pt">PT — Português (BR)</option>
     </select>
   </div>
-
   <div class="purpose-banner">
     <div class="purpose-box" id="purposeBox"></div>
   </div>
 </header>
 
 <main>
-  <div class="intro-card">
-    <p id="introText"></p>
-  </div>
-
+  <div class="intro-card"><p id="introText"></p></div>
   <div class="steps-container" id="stepsContainer"></div>
-
   <div class="feedback-box">
     <p id="feedbackText"></p>
     <a class="twitter-btn" id="twitterFooterLink" href="https://x.com/apttr63926" target="_blank" rel="noopener">
@@ -500,8 +254,12 @@
 <div class="modal-overlay" id="loginModal">
   <div class="modal">
     <h3>Secret Admin Access</h3>
+    <div class="form-row" id="loginEmailRow">
+      <label for="adminEmail">Email (только если включён Supabase):</label>
+      <input type="email" id="adminEmail" placeholder="your@email.com" />
+    </div>
     <div class="form-row">
-      <label for="adminPassword">Enter password:</label>
+      <label for="adminPassword">Пароль:</label>
       <input type="password" id="adminPassword" placeholder="Password" />
     </div>
     <div class="btn-row">
@@ -513,32 +271,27 @@
 
 <aside class="admin-panel" id="adminPanel">
   <h3 style="font-size:18px;margin-bottom:10px;">Admin Panel</h3>
+  <div class="cloud-status" id="cloudStatus"></div>
   <div class="admin-banner">
-    Изменения сохраняются в браузере. Используйте экспорт JSON для переноса или резервной копии.
+    Изменения сохраняются в браузере. При подключённом Supabase — сразу уходят в облако и видны всем пользователям.
   </div>
-
   <div class="form-row">
     <label>Twitter / X URL</label>
     <input type="url" id="editTwitterUrl" />
   </div>
-
   <div class="form-row">
-    <label>Текст плашки «Цель сайта + рекомендация Turning» (редактируется по языкам ниже или синхронно)</label>
+    <label>Текст плашки «Цель сайта + Turning» (текущий язык)</label>
     <textarea id="editPurposeText" style="min-height:70px;"></textarea>
   </div>
-
   <hr style="margin:14px 0;border:none;border-top:1px solid var(--border);" />
-
   <h4 style="margin-bottom:8px;">Блоки инструкции</h4>
   <div class="admin-block-list" id="adminBlockList"></div>
-
   <button class="btn btn-primary" id="addBlockBtn" style="width:100%;margin-bottom:14px;">
     Добавить блок в конец
   </button>
 
   <div id="blockEditor" style="display:none;border-top:1px solid var(--border);padding-top:14px;">
     <h4 style="margin-bottom:8px;">Редактирование блока</h4>
-
     <div class="form-row">
       <label>Только для русского языка?</label>
       <select id="editOnlyRu">
@@ -546,7 +299,6 @@
         <option value="yes">Да — показывать только в RU</option>
       </select>
     </div>
-
     <div class="lang-tabs" id="editorLangTabs">
       <button class="lang-tab active" data-lang="en">EN</button>
       <button class="lang-tab" data-lang="ru">RU</button>
@@ -555,30 +307,25 @@
       <button class="lang-tab" data-lang="es">ES</button>
       <button class="lang-tab" data-lang="pt">PT</button>
     </div>
-
     <div class="form-row">
-      <label>Номер / метка шага</label>
+      <label>Метка шага</label>
       <input type="text" id="editBlockBadge" />
     </div>
-
     <div class="form-row">
       <label>Заголовок</label>
       <input type="text" id="editBlockTitle" />
     </div>
-
     <div class="form-row">
       <label>Текст</label>
       <textarea id="editBlockText"></textarea>
     </div>
-
     <div class="form-row">
       <button class="btn btn-secondary" id="syncAllLangsBtn" type="button" style="width:100%;">
         Синхронизировать заголовок и текст на все языки
       </button>
     </div>
-
     <div class="form-row">
-      <label>Фото в блоке (несколько слотов)</label>
+      <label>Фото в блоке</label>
       <div id="blockPhotosAdmin" style="display:flex;flex-direction:column;gap:8px;margin-bottom:8px;"></div>
       <input type="file" id="newPhotoInput" accept="image/*" />
       <div style="margin-top:6px;">
@@ -587,7 +334,6 @@
         </button>
       </div>
     </div>
-
     <div class="btn-row">
       <button class="btn btn-danger" id="deleteBlockBtn" type="button">Удалить</button>
       <button class="btn btn-secondary" id="closeBlockEditorBtn" type="button">Закрыть</button>
@@ -596,24 +342,33 @@
   </div>
 
   <hr style="margin:18px 0;border:none;border-top:1px solid var(--border);" />
-
   <div class="btn-row" style="justify-content:space-between;">
     <button class="btn btn-secondary" id="exportJsonBtn" type="button">Экспорт JSON</button>
     <button class="btn btn-secondary" id="importJsonBtn" type="button">Импорт JSON</button>
     <input type="file" id="importJsonInput" accept="application/json" style="display:none;" />
   </div>
-
   <div class="btn-row" style="margin-top:10px;">
     <button class="btn btn-danger" id="logoutAdminBtn" type="button" style="width:100%;">Выйти из админки</button>
   </div>
 </aside>
 
 <script>
-const ADMIN_PASSWORD = "ridi2026";
-const STORAGE_KEY = "ridi_guide_data_v2";
+/*******************************************************
+ * КОНФИГ БЭКЕНДА — ЗАПОЛНИ ПОСЛЕ НАСТРОЙКИ SUPABASE
+ *******************************************************/
+const BACKEND_CONFIG = {
+  supabaseUrl: "",      // e.g. "https://xxxxx.supabase.co"
+  supabaseAnonKey: "",  // anon public key из Project Settings → API
+  bucketName: "photos",
+  adminPassword: "ridi2026" // используется ТОЛЬКО если Supabase не настроен
+};
 
+const STORAGE_KEY = "ridi_guide_data_v3";
 const LANGS = ["en", "ru", "ko", "th", "es", "pt"];
 
+/*******************************************************
+ * ДАННЫЕ ПО УМОЛЧАНИЮ (8 блоков × 6 языков)
+ *******************************************************/
 const defaultData = {
   twitterUrl: "https://x.com/apttr63926",
   purpose: {
@@ -660,16 +415,11 @@ const defaultData = {
   },
   blocks: [
     {
-      id: "b1",
-      onlyRu: false,
+      id: "b1", onlyRu: false,
       badge: { en: "Step 1", ru: "Шаг 1", ko: "1단계", th: "ขั้นตอนที่ 1", es: "Paso 1", pt: "Passo 1" },
       title: {
-        en: "Website & VPN",
-        ru: "Сайт и VPN",
-        ko: "웹사이트 및 VPN",
-        th: "เว็บไซต์และ VPN",
-        es: "Sitio web y VPN",
-        pt: "Site e VPN"
+        en: "Website & VPN", ru: "Сайт и VPN", ko: "웹사이트 및 VPN",
+        th: "เว็บไซต์และ VPN", es: "Sitio web y VPN", pt: "Site e VPN"
       },
       text: {
         en: "First of all, the website is https://ridibooks.com\nThe website works with a VPN on any server.\nHow do you register if you don't have an account? When you follow the link, you are taken to the main page of the website.",
@@ -679,22 +429,15 @@ const defaultData = {
         es: "En primer lugar, el sitio web es https://ridibooks.com\nEl sitio web funciona con una VPN en cualquier servidor.\n¿Cómo te registras si no tienes cuenta? Al seguir el enlace, serás llevado a la página principal del sitio web.",
         pt: "Primeiramente, o site é https://ridibooks.com\nO site funciona com uma VPN em qualquer servidor.\nComo se registrar se você não tem uma conta? Ao seguir o link, você é levado à página principal do site."
       },
-      photos: [
-        { url: "", caption: "" },
-        { url: "", caption: "" }
-      ]
+      photos: [ { url: "", caption: "" }, { url: "", caption: "" } ]
     },
     {
-      id: "b2",
-      onlyRu: false,
+      id: "b2", onlyRu: false,
       badge: { en: "Step 2", ru: "Шаг 2", ko: "2단계", th: "ขั้นตอนที่ 2", es: "Paso 2", pt: "Passo 2" },
       title: {
-        en: "Registration / Login via Google",
-        ru: "Регистрация / вход через Google",
-        ko: "Google로 회원가입 / 로그인",
-        th: "สมัครสมาชิก / เข้าสู่ระบบผ่าน Google",
-        es: "Registro / Inicio de sesión con Google",
-        pt: "Cadastro / Login via Google"
+        en: "Registration / Login via Google", ru: "Регистрация / вход через Google",
+        ko: "Google로 회원가입 / 로그인", th: "สมัครสมาชิก / เข้าสู่ระบบผ่าน Google",
+        es: "Registro / Inicio de sesión con Google", pt: "Cadastro / Login via Google"
       },
       text: {
         en: "In the upper right corner, there is a button to log in or register.\nI recommend registering via Google; don't worry — registration via Google won't be blocked when you're using a VPN.\nYou can use your existing email or create a new one. Currently, you don't need to verify your phone number to create a new email, which allows you to have multiple Google email accounts.\nAfter you log in or create a new email account, you will see this page:",
@@ -704,47 +447,33 @@ const defaultData = {
         es: "En la esquina superior derecha hay un botón para iniciar sesión o registrarse.\nRecomiendo registrarse a través de Google; no te preocupes: el registro con Google no se bloquea cuando usas una VPN.\nPuedes usar tu correo existente o crear uno nuevo. Actualmente, no necesitas verificar tu número de teléfono para crear un nuevo correo, lo que te permite tener varias cuentas de Google.\nDespués de iniciar sesión o crear una nueva cuenta de correo, verás esta página:",
         pt: "No canto superior direito, há um botão para entrar ou se registrar.\nRecomendo registrar-se pelo Google; não se preocupe — o cadastro pelo Google não é bloqueado quando você usa VPN.\nVocê pode usar seu e-mail existente ou criar um novo. Atualmente, não é necessário verificar o número de telefone para criar um novo e-mail, o que permite ter várias contas do Google.\nDepois de entrar ou criar uma nova conta de e-mail, você verá esta página:"
       },
-      photos: [
-        { url: "", caption: "" },
-        { url: "", caption: "" }
-      ]
+      photos: [ { url: "", caption: "" }, { url: "", caption: "" } ]
     },
     {
-      id: "b3",
-      onlyRu: false,
+      id: "b3", onlyRu: false,
       badge: { en: "Step 3", ru: "Шаг 3", ko: "3단계", th: "ขั้นตอนที่ 3", es: "Paso 3", pt: "Passo 3" },
       title: {
-        en: "Filling out the form & country code",
-        ru: "Заполнение формы и код страны",
-        ko: "양식 작성 및 국가 코드",
-        th: "การกรอกแบบฟอร์มและรหัสประเทศ",
-        es: "Completar el formulario y código de país",
-        pt: "Preenchendo o formulário e código do país"
+        en: "Filling out the form & country code", ru: "Заполнение формы и код страны",
+        ko: "양식 작성 및 국가 코드", th: "การกรอกแบบฟอร์มและรหัสประเทศ",
+        es: "Completar el formulario y código de país", pt: "Preenchendo o formulário e código do país"
       },
       text: {
-        en: "What does all this mean:\nName — enter your name or nickname.\nYear of birth — enter your year of birth (for example, 2000).\nGender — M (male) / F (female).\nPhone number — choose your country code (+82 is default). If the country code does not change -> refresh the page. Example of filling out: +7 for Russia.\nThen check the required agreement boxes ([Required] Agreement to Terms of Use, [Required] Consent to collection and use of Personal Information, optional boxes as you wish) and click General Membership (일반 회원가입).",
-        ru: "Что всё это значит:\nИмя (Name) — введите ваше имя или ник.\nГод рождения (Year of birth) — укажите год рождения (например, 2000).\nПол — M (мужской) / F (женский).\nНомер телефона — выберите код своей страны (по умолчанию +82). Если код страны не меняется -> обновите страницу. Пример заполнения: +7 для России.\nЗатем отметьте обязательные согласия ([Required] Agreement to Terms of Use, [Required] Consent to collection and use of Personal Information, необязательные — по желанию) и нажмите «General Membership» (일반 회원가입).",
-        ko: "이것들이 의미하는 바:\n이름 — 이름 또는 닉네임을 입력하세요.\n출생 연도 — 출생 연도를 입력하세요(예: 2000).\n성별 — 남(M) / 여(F).\n휴대폰 번호 — 국가 코드를 선택하세요(기본값 +82). 국가 코드가 바뀌지 않으면 페이지를 새로고침하세요. 작성 예: 러시아는 +7.\n그런 다음 필수 약관([Required] Agreement to Terms of Use, [Required] Consent to collection and use of Personal Information)에 동의하고 '일반 회원가입'을 클릭하세요.",
+        en: "What does all this mean:\nName — enter your name or nickname.\nYear of birth — enter your year of birth (for example, 2000).\nGender — M (male) / F (female).\nPhone number — choose your country code (+82 is default). If the country code does not change -> refresh the page. Example of filling out: +7 for Russia.\nThen check the required agreement boxes and click General Membership (일반 회원가입).",
+        ru: "Что всё это значит:\nИмя (Name) — введите ваше имя или ник.\nГод рождения (Year of birth) — укажите год рождения (например, 2000).\nПол — M (мужской) / F (женский).\nНомер телефона — выберите код своей страны (по умолчанию +82). Если код страны не меняется -> обновите страницу. Пример заполнения: +7 для России.\nЗатем отметьте обязательные согласия и нажмите «General Membership» (일반 회원가입).",
+        ko: "이것들이 의미하는 바:\n이름 — 이름 또는 닉네임을 입력하세요.\n출생 연도 — 출생 연도를 입력하세요(예: 2000).\n성별 — 남(M) / 여(F).\n휴대폰 번호 — 국가 코드를 선택하세요(기본값 +82). 국가 코드가 바뀌지 않으면 페이지를 새로고침하세요. 작성 예: 러시아는 +7.\n그런 다음 필수 약관에 동의하고 '일반 회원가입'을 클릭하세요.",
         th: "ความหมายของทั้งหมดนี้:\nชื่อ — กรอกชื่อหรือชื่อเล่นของคุณ\nปีเกิด — กรอกปีเกิด (เช่น 2000)\nเพศ — ชาย (M) / หญิง (F)\nหมายเลขโทรศัพท์ — เลือกรหัสประเทศของคุณ (ค่าเริ่มต้นคือ +82) หากรหัสประเทศไม่เปลี่ยน ให้รีเฟรชหน้า ตัวอย่างการกรอก: +7 สำหรับรัสเซีย\nจากนั้นยอมรับข้อกำหนดที่จำเป็นและคลิก General Membership (일반 회원가입)",
         es: "Qué significa todo esto:\nNombre — ingresa tu nombre o apodo.\nAño de nacimiento — ingresa tu año de nacimiento (por ejemplo, 2000).\nGénero — M (masculino) / F (femenino).\nNúmero de teléfono — elige tu código de país (+82 por defecto). Si el código de país no cambia, actualiza la página. Ejemplo de llenado: +7 para Rusia.\nLuego marca las casillas de acuerdo obligatorias y haz clic en General Membership (일반 회원가입).",
         pt: "O que tudo isso significa:\nNome — digite seu nome ou apelido.\nAno de nascimento — digite seu ano de nascimento (por exemplo, 2000).\nGênero — M (masculino) / F (feminino).\nNúmero de celular — escolha o código do seu país (+82 é o padrão). Se o código do país não mudar, atualize a página. Exemplo de preenchimento: +7 para Rússia.\nDepois marque os termos obrigatórios e clique em General Membership (일반 회원가입)."
       },
-      photos: [
-        { url: "", caption: "" },
-        { url: "", caption: "" }
-      ]
+      photos: [ { url: "", caption: "" }, { url: "", caption: "" } ]
     },
     {
-      id: "b4",
-      onlyRu: false,
+      id: "b4", onlyRu: false,
       badge: { en: "Step 4", ru: "Шаг 4", ko: "4단계", th: "ขั้นตอนที่ 4", es: "Paso 4", pt: "Passo 4" },
       title: {
-        en: "SMS verification & common error",
-        ru: "Подтверждение по SMS и частая ошибка",
-        ko: "SMS 인증 및 일반적인 오류",
-        th: "การยืนยันผ่าน SMS และข้อผิดพลาดทั่วไป",
-        es: "Verificación por SMS y error común",
-        pt: "Verificação por SMS e erro comum"
+        en: "SMS verification & common error", ru: "Подтверждение по SMS и частая ошибка",
+        ko: "SMS 인증 및 일반적인 오류", th: "การยืนยันผ่าน SMS และข้อผิดพลาดทั่วไป",
+        es: "Verificación por SMS y error común", pt: "Verificação por SMS e erro comum"
       },
       text: {
         en: "If such an error occurs:\nOverseas numbers can take some time to get to the letter. I'm checking for secure authentication. Please complete mobile number authentication. You need to wait for the number to be confirmed.\nWhen this window appears, you're almost at the finish line. Be patient; it may not appear right away (it took me about 5 minutes).\nThe code for phone number verification also doesn't arrive on the first try. For some reason, I didn't receive the code to confirm my number for a very long time.",
@@ -754,60 +483,70 @@ const defaultData = {
         es: "Si ocurre un error como este:\nLos números internacionales pueden tardar en recibir el mensaje. Se está verificando para una autenticación segura. Completa la autenticación del número de teléfono. Debes esperar a que se confirme el número.\nCuando aparezca esta ventana, ya casi estás en la meta. Ten paciencia; puede que no aparezca de inmediato (me tomó unos 5 minutos).\nEl código de verificación del número de teléfono tampoco llega al primer intento. Por alguna razón, no recibí el código para confirmar mi número durante mucho tiempo.",
         pt: "Se ocorrer um erro como este:\nNúmeros internacionais podem demorar para receber a mensagem. Está sendo verificado para autenticação segura. Conclua a autenticação do número de celular. Você precisa esperar a confirmação do número.\nQuando esta janela aparecer, você estará quase na linha de chegada. Tenha paciência; pode não aparecer na hora (levou cerca de 5 minutos para mim).\nO código de verificação do celular também não chega na primeira tentativa. Por algum motivo, não recebi o código para confirmar meu número por muito tempo."
       },
-      photos: [
-        { url: "", caption: "" }
-      ]
+      photos: [ { url: "", caption: "" } ]
     },
     {
-      id: "b5",
-      onlyRu: false,
+      id: "b5", onlyRu: false,
       badge: { en: "Step 5", ru: "Шаг 5", ko: "5단계", th: "ขั้นตอนที่ 5", es: "Paso 5", pt: "Passo 5" },
       title: {
-        en: "How to read free on RIDI",
-        ru: "Как читать на RIDI бесплатно",
-        ko: "RIDI에서 무료로 읽는 방법",
-        th: "วิธีอ่านฟรีบน RIDI",
-        es: "Cómo leer gratis en RIDI",
-        pt: "Como ler de graça no RIDI"
+        en: "How to read free on RIDI", ru: "Как читать на RIDI бесплатно",
+        ko: "RIDI에서 무료로 읽는 방법", th: "วิธีอ่านฟรีบน RIDI",
+        es: "Cómo leer gratis en RIDI", pt: "Como ler de graça no RIDI"
       },
       text: {
-        en: "When you register on the website, these icons appear.\nThree main ways to get free points / read free on RIDI (details):\n1) Wait-Free / 기다리면 무료 — daily free reading tickets for selected works; open the work page and use the free waiting ticket.\n2) Attendance check & events (출석 체크 / 이벤트) — log in daily, check attendance and collect RIDI points/coupons in the event banners on the main page.\n3) Promotions & first-purchase/free-episode coupons — check the RIDI main banners and event pages regularly for free points and discount coupons.",
+        en: "When you register on the website, these icons appear.\nThree main ways to get free points / read free on RIDI (details):\n1) Wait-Free / 기다리면 무료 — daily free reading tickets for selected works; open the work page and use the free waiting ticket.\n2) Attendance check & events (출석 체크 / 이벤트) — log in daily, check attendance and collect RIDI points/coupons in the event banners on the main page.\n3) Promotions & free-episode coupons — check the RIDI main banners and event pages regularly for free points and discount coupons.",
         ru: "После регистрации на сайте появляются эти иконки.\nТри основных способа получать бесплатные баллы / читать бесплатно на RIDI (подробно):\n1) «Ждать бесплатно» / 기다리면 무료 — ежедневные бесплатные билеты на выбранные произведения; откройте страницу произведения и используйте бесплатный билет ожидания.\n2) Отметка посещаемости и события (출석 체크 / 이벤트) — заходите ежедневно, отмечайтесь и собирайте баллы/купоны RIDI в баннерах событий на главной странице.\n3) Акции и купоны на бесплатные эпизоды — регулярно проверяйте главные баннеры и страницы событий RIDI, чтобы получать бесплатные баллы и скидочные купоны.",
         ko: "웹사이트에 가입하면 이런 아이콘들이 나타납니다.\nRIDI에서 무료 포인트를 얻거나 무료로 읽는 세 가지 주요 방법(상세):\n1) 기다리면 무료 — 일부 작품에 대해 매일 무료 열람권이 제공됩니다. 작품 페이지를 열고 무료 기다리기 이용권을 사용하세요.\n2) 출석 체크 및 이벤트 — 매일 로그인하여 출석 체크하고 메인 페이지의 이벤트 배너에서 RIDI 포인트/쿠폰을 받으세요.\n3) 프로모션 및 무료 에피소드 쿠폰 — RIDI 메인 배너와 이벤트 페이지를 정기적으로 확인하여 무료 포인트와 할인 쿠폰을 받으세요.",
         th: "เมื่อคุณสมัครสมาชิกบนเว็บไซต์ ไอคอนเหล่านี้จะปรากฏขึ้น\nสามวิธีหลักในการรับคะแนนฟรี / อ่านฟรีบน RIDI (รายละเอียด):\n1) รออ่านฟรี / 기다리면 무료 — ตั๋วอ่านฟรีรายวันสำหรับผลงานที่เลือก เปิดหน้าผลงานและใช้ตั๋วรอฟรี\n2) เช็คอินและกิจกรรม (출석 체크 / 이벤트) — เข้าสู่ระบบทุกวัน เช็คอินและรับคะแนน/คูปอง RIDI จากแบนเนอร์กิจกรรมในหน้าหลัก\n3) โปรโมชั่นและคูปองตอนฟรี — ตรวจสอบแบนเนอร์หลักและหน้ากิจกรรมของ RIDI เป็นประจำเพื่อรับคะแนนฟรีและคูปองส่วนลด",
         es: "Cuando te registras en el sitio web, aparecen estos iconos.\nTres formas principales de obtener puntos gratis / leer gratis en RIDI (detalles):\n1) Espera gratis / 기다리면 무료 — boletos diarios de lectura gratuita para obras seleccionadas; abre la página de la obra y usa el boleto de espera gratis.\n2) Registro de asistencia y eventos (출석 체크 / 이벤트) — inicia sesión a diario, registra tu asistencia y recoge puntos/cupones de RIDI en los banners de eventos de la página principal.\n3) Promociones y cupones de episodios gratis — revisa regularmente los banners principales y las páginas de eventos de RIDI para obtener puntos gratis y cupones de descuento.",
         pt: "Quando você se registra no site, esses ícones aparecem.\nTrês formas principais de obter pontos grátis / ler de graça no RIDI (detalhes):\n1) Espera grátis / 기다리면 무료 — tickets diários de leitura gratuita para obras selecionadas; abra a página da obra e use o ticket de espera grátis.\n2) Check-in de presença e eventos (출석 체크 / 이벤트) — faça login diariamente, marque presença e colete pontos/cupons do RIDI nos banners de eventos da página inicial.\n3) Promoções e cupons de episódios grátis — verifique regularmente os banners principais e as páginas de eventos do RIDI para obter pontos grátis e cupons de desconto."
       },
-      photos: [
-        { url: "", caption: "" },
-        { url: "", caption: "" }
-      ]
+      photos: [ { url: "", caption: "" }, { url: "", caption: "" } ]
     },
     {
-      id: "b6",
-      onlyRu: false,
+      id: "b6_reddit_reg", onlyRu: false,
       badge: { en: "Extra", ru: "Дополнительно", ko: "추가", th: "เพิ่มเติม", es: "Extra", pt: "Extra" },
       title: {
-        en: "If overseas SMS / registration fails — try the mobile app",
-        ru: "Если не приходит SMS / не проходит регистрация — попробуйте мобильное приложение",
-        ko: "해외 SMS / 가입이 실패하면 모바일 앱을 사용해 보세요",
-        th: "หาก SMS ต่างประเทศ / การสมัครล้มเหลว ให้ลองใช้แอปมือถือ",
-        es: "Si falla el SMS internacional / registro, prueba la aplicación móvil",
-        pt: "Se o SMS internacional / cadastro falhar, tente o aplicativo móvel"
+        en: "If overseas registration fails — what Reddit users tried",
+        ru: "Если регистрация из-за рубежа не проходит — что пробовали пользователи с Reddit",
+        ko: "해외 가입이 실패할 때 — Reddit 사용자들이 시도한 방법",
+        th: "หากการสมัครจากต่างประเทศล้มเหลว — สิ่งที่ผู้ใช้ Reddit ลองทำ",
+        es: "Si falla el registro internacional — lo que probaron usuarios de Reddit",
+        pt: "Se o cadastro internacional falhar — o que usuários do Reddit tentaram"
       },
       text: {
-        en: "Common solutions for overseas registration problems:\n1) Try registering through the official RIDI mobile app (often SMS verification works more reliably there).\n2) Change VPN server/country and refresh the page before requesting the code.\n3) Wait a few minutes and request the code again; do not spam requests too fast.\n4) If the code still does not arrive, try another mobile number or register via Google and complete verification later.",
-        ru: "Частые решения проблемы с регистрацией из-за рубежа:\n1) Попробуйте зарегистрироваться через официальное мобильное приложение RIDI (там подтверждение по SMS часто работает надёжнее).\n2) Смените сервер/страну VPN и обновите страницу перед запросом кода.\n3) Подождите несколько минут и запросите код снова; не отправляйте запросы слишком часто.\n4) Если код всё равно не приходит, попробуйте другой номер телефона или войдите через Google и завершите подтверждение позже.",
-        ko: "해외 가입 문제의 일반적인 해결 방법:\n1) 공식 RIDI 모바일 앱을 통해 가입해 보세요(SMS 인증이 더 안정적으로 작동하는 경우가 많습니다).\n2) 코드를 요청하기 전에 VPN 서버/국가를 변경하고 페이지를 새로고침하세요.\n3) 몇 분 기다렸다가 코드를 다시 요청하세요. 요청을 너무 빠르게 반복하지 마세요.\n4) 그래도 코드가 오지 않으면 다른 휴대폰 번호를 사용하거나 Google로 가입한 뒤 나중에 인증을 완료하세요.",
-        th: "วิธีแก้ปัญหาการสมัครจากต่างประเทศที่พบบ่อย:\n1) ลองสมัครผ่านแอป RIDI อย่างเป็นทางการบนมือถือ (การยืนยันผ่าน SMS มักทำงานได้เสถียรกว่า)\n2) เปลี่ยนเซิร์ฟเวอร์/ประเทศ VPN และรีเฟรชหน้าก่อนขอรหัส\n3) รอสักสองสามนาทีแล้วขอรหัสอีกครั้ง อย่าส่งคำขอถี่เกินไป\n4) หากยังไม่ได้รับรหัส ให้ลองใช้หมายเลขโทรศัพท์อื่น หรือสมัครผ่าน Google แล้วค่อยยืนยันภายหลัง",
-        es: "Soluciones comunes para problemas de registro internacional:\n1) Intenta registrarte a través de la aplicación móvil oficial de RIDI (la verificación por SMS suele funcionar de forma más fiable allí).\n2) Cambia el servidor/país de la VPN y actualiza la página antes de solicitar el código.\n3) Espera unos minutos y solicita el código nuevamente; no envíes solicitudes demasiado rápido.\n4) Si el código sigue sin llegar, prueba con otro número de teléfono o regístrate con Google y completa la verificación más tarde.",
-        pt: "Soluções comuns para problemas de cadastro internacional:\n1) Tente se registrar pelo aplicativo móvel oficial do RIDI (a verificação por SMS costuma funcionar de forma mais confiável lá).\n2) Troque o servidor/país da VPN e atualize a página antes de solicitar o código.\n3) Aguarde alguns minutos e solicite o código novamente; não envie solicitações rápido demais.\n4) Se o código ainda não chegar, tente outro número de celular ou registre-se pelo Google e conclua a verificação depois."
+        en: "Users from overseas often face the same problem. Here is what helped some of them (from Reddit discussions):\n- Some users registered with just an email in the Chrome browser on the website — they were never asked for a phone number, and buying RIDI Coins also worked.\n- Another reported solution: sign in via Google / social auth through the mobile app. You can link a password in the settings later.\n- Some users say the app or browser both do not work for them. Try again at a different time, change VPN server, and use the RIDI app if the website fails.",
+        ru: "Пользователи из-за рубежа часто сталкиваются с той же проблемой. Вот что помогло некоторым из них (по обсуждениям на Reddit):\n- Некоторые зарегистрировались, указав только email в браузере Chrome на сайте — у них вообще не спрашивали номер телефона, и покупка RIDI Coins тоже работала.\n- Ещё один найденный способ: войти через Google / соцсеть через мобильное приложение. Пароль можно привязать позже в настройках.\n- Некоторые пишут, что ни приложение, ни браузер им не помогают. Попробуйте в другое время, смените сервер VPN и используйте приложение RIDI, если сайт не работает.",
+        ko: "해외 사용자들은 종종 같은 문제를 겪습니다. 레딧 토론에서 일부 사용자에게 도움이 된 방법입니다:\n- 웹사이트의 Chrome 브라우저에서 이메일만으로 가입한 사용자도 있습니다. 전화번호를 묻지 않았고 RIDI 코인 구매도 잘 되었습니다.\n- 또 다른 해결 방법: 모바일 앱을 통해 Google/소셜 인증으로 로그인. 나중에 설정에서 비밀번호를 연결할 수 있습니다.\n- 어떤 사용자들은 앱과 브라우저 모두 작동하지 않는다고 합니다. 다른 시간에 다시 시도하고, VPN 서버를 바꾸고, 웹사이트가 안 되면 RIDI 앱을 사용해 보세요.",
+        th: "ผู้ใช้ต่างประเทศมักเจอปัญหาเดียวกัน นี่คือสิ่งที่ช่วยผู้ใช้บางคนได้ (จากกระทู้ Reddit):\n- ผู้ใช้บางคนสมัครด้วยอีเมลอย่างเดียวในเบราว์เซอร์ Chrome บนเว็บไซต์ ระบบไม่เคยถามหมายเลขโทรศัพท์ และการซื้อ RIDI Coins ก็ทำงานได้\n- อีกวิธีหนึ่งที่มีรายงาน: เข้าสู่ระบบผ่าน Google / โซเชียลผ่านแอปมือถือ จากนั้นผูกпарольได้ในภายหลังในการตั้งค่า\n- ผู้ใช้บางคนบอกว่าทั้งแอปและเบราว์เซอร์ใช้ไม่ได้ ลองใหม่ในเวลาอื่น เปลี่ยนเซิร์ฟเวอร์ VPN และใช้แอป RIDI หากเว็บไซต์ใช้ไม่ได้",
+        es: "Los usuarios internacionales suelen enfrentarse al mismo problema. Esto es lo que ayudó a algunos de ellos (de discusiones en Reddit):\n- Algunos usuarios se registraron solo con su correo en el navegador Chrome en el sitio web; nunca les pidieron el número de teléfono y comprar RIDI Coins también funcionó.\n- Otra solución reportada: iniciar sesión con Google / redes sociales a través de la aplicación móvil. Puedes vincular una contraseña más tarde en la configuración.\n- Algunos usuarios dicen que ni la app ni el navegador les funcionan. Inténtalo de nuevo en otro momento, cambia el servidor VPN y usa la aplicación RIDI si el sitio web falla.",
+        pt: "Usuários internacionais costumam enfrentar o mesmo problema. Isto foi o que ajudou alguns deles (de discussões no Reddit):\n- Alguns usuários se cadastraram apenas com o e-mail no navegador Chrome do site — nunca pediram número de celular, e comprar RIDI Coins também funcionou.\n- Outra solução relatada: entrar com Google / redes sociais pelo aplicativo móvel. Você pode vincular uma senha depois nas configurações.\n- Alguns usuários dizem que nem o app nem o navegador funcionam. Tente novamente em outro horário, mude o servidor VPN e use o aplicativo RIDI se o site falhar."
       },
       photos: []
     },
     {
-      id: "b7_ru_payment",
-      onlyRu: true,
+      id: "b7_translation", onlyRu: false,
+      badge: { en: "Extra", ru: "Дополнительно", ko: "추가", th: "เพิ่มเติม", es: "Extra", pt: "Extra" },
+      title: {
+        en: "How to read & translate (Reddit tips)",
+        ru: "Как читать и переводить (советы с Reddit)",
+        ko: "읽기 및 번역 방법 (Reddit 팁)",
+        th: "วิธีอ่านและแปล (เคล็ดลับจาก Reddit)",
+        es: "Cómo leer y traducir (consejos de Reddit)",
+        pt: "Como ler e traduzir (dicas do Reddit)"
+      },
+      text: {
+        en: "If you do not know Korean, Reddit users share these translation methods:\n- Method 1: hold your phone up to the screen with the Translate app open (simpler, but quality is lower).\n- Method 2 (better): install the Universal Copy app on Android, copy all the text from the page, and paste it into DeepL. DeepL gives noticeably better translations than Google Translate. Then save the translated text into a document if you plan to reread it.\n- This method works on both the website and the app. Some users note that the website works better than the app.",
+        ru: "Если вы не знаете корейский, пользователи Reddit делятся такими способами перевода:\n- Способ 1: поднесите телефон к экрану с открытым приложением «Переводчик» (проще, но качество ниже).\n- Способ 2 (лучше): установите на Android приложение Universal Copy, скопируйте весь текст со страницы и вставьте в DeepL. DeepL заметно лучше переводит, чем Google Translate. Потом сохраните переведённый текст в документ, если планируете перечитывать.\n- Этот способ работает и на сайте, и в приложении. Некоторые пользователи отмечают, что на сайте работает лучше, чем в приложении.",
+        ko: "한국어를 모른다면, 레딧 사용자들이 공유하는 번역 방법입니다:\n- 방법 1: 번역 앱을 열고 화면에 휴대폰을 대고 비추기 (더 간단하지만 품질이 낮음).\n- 방법 2 (더 좋음): Android에 Universal Copy 앱을 설치하고 페이지의 모든 텍스트를 복사해 DeepL에 붙여넣기. DeepL은 Google 번역보다 눈에 띄게 품질이 좋습니다. 나중에 다시 읽을 계획이라면 번역된 텍스트를 문서에 저장하세요.\n- 이 방법은 웹사이트와 앱 모두에서 작동합니다. 일부 사용자는 앱보다 웹사이트가 더 잘 작동한다고 합니다.",
+        th: "หากคุณไม่รู้ภาษาเกาหลี ผู้ใช้ Reddit แนะนำวิธีแปลเหล่านี้:\n- วิธีที่ 1: ยกโทรศัพท์ขึ้นที่หน้าจอโดยเปิดแอปแปลภาษา (ง่ายกว่า แต่คุณภาพต่ำกว่า)\n- วิธีที่ 2 (ดีกว่า): ติดตั้งแอป Universal Copy บน Android คัดลอกข้อความทั้งหมดจากหน้า แล้ววางใน DeepL DeepL แปลได้ดีกว่า Google Translate อย่างเห็นได้ชัด จากนั้นบันทึกข้อความแปลไว้ในเอกสารหากจะกลับมาอ่านอีก\n- วิธีนี้ใช้ได้ทั้งบนเว็บไซต์และแอป ผู้ใช้บางคนสังเกตว่าเว็บไซต์ทำงานได้ดีกว่าแอป",
+        es: "Si no sabes coreano, los usuarios de Reddit comparten estos métodos de traducción:\n- Método 1: acerca el teléfono a la pantalla con la app de Traductor abierta (más simple, pero la calidad es menor).\n- Método 2 (mejor): instala la app Universal Copy en Android, copia todo el texto de la página y pégalo en DeepL. DeepL traduce notablemente mejor que Google Translate. Luego guarda el texto traducido en un documento si planeas releerlo.\n- Este método funciona tanto en el sitio web como en la aplicación. Algunos usuarios señalan que el sitio web funciona mejor que la app.",
+        pt: "Se você não sabe coreano, usuários do Reddit compartilham estes métodos de tradução:\n- Método 1: aproxime o celular da tela com o app de Tradução aberto (mais simples, mas a qualidade é menor).\n- Método 2 (melhor): instale o app Universal Copy no Android, copie todo o texto da página e cole no DeepL. O DeepL traduz visivelmente melhor que o Google Translate. Depois salve o texto traduzido em um documento se pretende reler.\n- Este método funciona tanto no site quanto no aplicativo. Alguns usuários observam que o site funciona melhor que o app."
+      },
+      photos: []
+    },
+    {
+      id: "b8_ru_payment", onlyRu: true,
       badge: { en: "RU", ru: "Оплата (РФ)", ko: "RU", th: "RU", es: "RU", pt: "RU" },
       title: {
         en: "Russian payment options & Rosselkhozbank card",
@@ -818,8 +557,8 @@ const defaultData = {
         pt: "Opções de pagamento russas e cartão Rosselkhozbank"
       },
       text: {
-        en: "This block is shown only in the Russian version. Here will be your exact text about Russian payment options and the Rosselkhozbank card.",
-        ru: "Этот блок отображается только в русской версии. Сюда нужно вставить твой точный текст про российские варианты оплаты и карту Россельхозбанка (пришли мне недостающие страницы файла — вставлю слово в слово).",
+        en: "This block is shown only in the Russian version.",
+        ru: "Этот блок отображается только в русской версии. Сюда нужно вставить твой точный текст про российские варианты оплаты и карту Россельхозбанка (пришли мне недостающие страницы PDF — вставлю слово в слово).",
         ko: "이 블록은 러시아어 버전에서만 표시됩니다.",
         th: "บล็อกนี้แสดงเฉพาะในเวอร์ชันภาษารัสเซียเท่านั้น",
         es: "Este bloque se muestra solo en la versión en ruso.",
@@ -830,11 +569,16 @@ const defaultData = {
   ]
 };
 
-let data = loadData();
+/*******************************************************
+ * СОСТОЯНИЕ
+ *******************************************************/
+let data = JSON.parse(JSON.stringify(defaultData));
 let currentLang = localStorage.getItem("ridi_lang") || "en";
 let isAdmin = false;
 let editingBlockIndex = null;
 let editingLang = "en";
+let sb = null;
+let cloudMode = false;
 
 const langSelect = document.getElementById("langSelect");
 const stepsContainer = document.getElementById("stepsContainer");
@@ -845,8 +589,69 @@ const headerDisclaimer = document.getElementById("headerDisclaimer");
 const purposeBox = document.getElementById("purposeBox");
 const twitterFooterLink = document.getElementById("twitterFooterLink");
 const twitterHandleText = document.getElementById("twitterHandleText");
+const cloudStatus = document.getElementById("cloudStatus");
 
-function loadData() {
+/*******************************************************
+ * SUPABASE INIT
+ *******************************************************/
+function initSupabase() {
+  if (BACKEND_CONFIG.supabaseUrl && BACKEND_CONFIG.supabaseAnonKey) {
+    try {
+      sb = window.supabase.createClient(
+        BACKEND_CONFIG.supabaseUrl,
+        BACKEND_CONFIG.supabaseAnonKey
+      );
+      cloudMode = true;
+    } catch (e) {
+      console.warn("Supabase init failed", e);
+    }
+  }
+  updateCloudStatusUI();
+}
+
+function updateCloudStatusUI() {
+  if (!cloudStatus) return;
+  if (cloudMode) {
+    cloudStatus.textContent = "Облако: подключено (Supabase). Изменения видны всем.";
+    cloudStatus.classList.remove("local");
+  } else {
+    cloudStatus.textContent = "Локальный режим: правки видны только в этом браузере. Подключите Supabase в коде для синхронизации.";
+    cloudStatus.classList.add("local");
+  }
+}
+
+async function loadDataFromSupabase() {
+  if (!sb) return null;
+  try {
+    const { data: row, error } = await sb
+      .from("site_data")
+      .select("data")
+      .eq("id", 1)
+      .maybeSingle();
+    if (error) throw error;
+    return row ? row.data : null;
+  } catch (e) {
+    console.warn("Supabase load error", e);
+    return null;
+  }
+}
+
+async function saveDataToSupabase() {
+  if (!sb) return;
+  try {
+    const { error } = await sb
+      .from("site_data")
+      .upsert({ id: 1, data, updated_at: new Date().toISOString() });
+    if (error) throw error;
+  } catch (e) {
+    console.warn("Supabase save error", e);
+  }
+}
+
+/*******************************************************
+ * ЗАГРУЗКА / СОХРАНЕНИЕ
+ *******************************************************/
+function loadLocalData() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return JSON.parse(JSON.stringify(defaultData));
@@ -858,38 +663,38 @@ function loadData() {
 
 function saveData() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  if (cloudMode) saveDataToSupabase();
 }
 
+/*******************************************************
+ * УТИЛИТЫ
+ *******************************************************/
 function t(obj) {
   if (!obj) return "";
   return obj[currentLang] || obj.en || "";
 }
-
 function escapeHtml(str) {
   return String(str)
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
+    .replaceAll("&", "&amp;").replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 }
-
 function linkify(text) {
-  return text.replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+  return text.replace(/(https?:\/\/[^\s<]+)/g,
+    '<a href="$1" target="_blank" rel="noopener">$1</a>');
 }
-
 function formatHandle(url) {
   try {
     const u = new URL(url);
     const h = u.pathname.replace(/^\//, "");
     return h ? "@" + h : "@apttr63926";
-  } catch {
-    return "@apttr63926";
-  }
+  } catch { return "@apttr63926"; }
 }
 
+/*******************************************************
+ * ОТРИСОВКА САЙТА
+ *******************************************************/
 function renderSite() {
   langSelect.value = currentLang;
-
   headerSubtitle.textContent = t(data.header.subtitle);
   headerDisclaimer.textContent = t(data.header.disclaimer);
   purposeBox.textContent = t(data.purpose);
@@ -906,7 +711,6 @@ function renderSite() {
 
     const card = document.createElement("article");
     card.className = "step-card";
-
     const badge = t(block.badge) || `Step ${idx + 1}`;
     const title = t(block.title);
     const body = t(block.text);
@@ -914,7 +718,7 @@ function renderSite() {
     let photosHtml = "";
     if (Array.isArray(block.photos) && block.photos.length > 0) {
       photosHtml = `<div class="photo-area">`;
-      block.photos.forEach((ph) => {
+      block.photos.forEach(ph => {
         if (ph.url) {
           photosHtml += `
             <div>
@@ -922,8 +726,7 @@ function renderSite() {
               ${ph.caption ? `<div class="photo-caption">${escapeHtml(ph.caption)}</div>` : ""}
             </div>`;
         } else {
-          photosHtml += `
-            <div class="photo-slot">Photo placeholder — upload in Admin Panel</div>`;
+          photosHtml += `<div class="photo-slot">Photo placeholder — upload in Admin Panel</div>`;
         }
       });
       photosHtml += `</div>`;
@@ -937,35 +740,28 @@ function renderSite() {
       <div class="step-text">${linkify(escapeHtml(body))}</div>
       ${photosHtml}
     `;
-
     stepsContainer.appendChild(card);
   });
 }
 
-langSelect.addEventListener("change", (e) => {
+langSelect.addEventListener("change", e => {
   currentLang = e.target.value;
   localStorage.setItem("ridi_lang", currentLang);
   renderSite();
 });
 
-/* SECRET LOGIN */
-let clickCount = 0;
-let clickTimer = null;
-
+/*******************************************************
+ * СЕКРЕТНЫЙ ВХОД
+ *******************************************************/
+let clickCount = 0, clickTimer = null;
 document.getElementById("logoTrigger").addEventListener("click", () => {
   clickCount++;
   clearTimeout(clickTimer);
-  if (clickCount >= 3) {
-    clickCount = 0;
-    openLoginModal();
-  } else {
-    clickTimer = setTimeout(() => { clickCount = 0; }, 600);
-  }
+  if (clickCount >= 3) { clickCount = 0; openLoginModal(); }
+  else clickTimer = setTimeout(() => { clickCount = 0; }, 600);
 });
-
 document.getElementById("secretDot").addEventListener("click", openLoginModal);
-
-document.addEventListener("keydown", (e) => {
+document.addEventListener("keydown", e => {
   if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "a") {
     e.preventDefault();
     openLoginModal();
@@ -973,36 +769,46 @@ document.addEventListener("keydown", (e) => {
 });
 
 function openLoginModal() {
-  if (isAdmin) {
-    toggleAdminPanel(true);
-    return;
-  }
+  if (isAdmin) { toggleAdminPanel(true); return; }
   document.getElementById("adminPassword").value = "";
   document.getElementById("loginModal").classList.add("open");
   document.getElementById("adminPassword").focus();
 }
-
 document.getElementById("cancelLoginBtn").addEventListener("click", () => {
   document.getElementById("loginModal").classList.remove("open");
 });
-
 document.getElementById("submitLoginBtn").addEventListener("click", tryLogin);
-document.getElementById("adminPassword").addEventListener("keydown", (e) => {
+document.getElementById("adminPassword").addEventListener("keydown", e => {
   if (e.key === "Enter") tryLogin();
 });
 
-function tryLogin() {
+async function tryLogin() {
+  const email = document.getElementById("adminEmail").value.trim();
   const pass = document.getElementById("adminPassword").value;
-  if (pass === ADMIN_PASSWORD) {
+
+  if (cloudMode) {
+    if (!email) { alert("Введите email администратора"); return; }
+    const { data: auth, error } = await sb.auth.signInWithPassword({
+      email, password: pass
+    });
+    if (error) { alert("Неверный email или пароль: " + error.message); return; }
     isAdmin = true;
     document.getElementById("loginModal").classList.remove("open");
     toggleAdminPanel(true);
   } else {
-    alert("Неверный пароль");
+    if (pass === BACKEND_CONFIG.adminPassword) {
+      isAdmin = true;
+      document.getElementById("loginModal").classList.remove("open");
+      toggleAdminPanel(true);
+    } else {
+      alert("Неверный пароль");
+    }
   }
 }
 
-/* ADMIN PANEL */
+/*******************************************************
+ * АДМИН-ПАНЕЛЬ
+ *******************************************************/
 const adminPanel = document.getElementById("adminPanel");
 const adminBlockList = document.getElementById("adminBlockList");
 const blockEditor = document.getElementById("blockEditor");
@@ -1013,6 +819,7 @@ function toggleAdminPanel(open) {
     document.getElementById("editTwitterUrl").value = data.twitterUrl;
     document.getElementById("editPurposeText").value = data.purpose[currentLang] || "";
     renderAdminList();
+    updateCloudStatusUI();
   }
 }
 
@@ -1061,7 +868,6 @@ function createEmptyBlock() {
     photos: []
   };
 }
-
 function insertBlockAfter(index) {
   const nb = createEmptyBlock();
   data.blocks.splice(index + 1, 0, nb);
@@ -1070,7 +876,6 @@ function insertBlockAfter(index) {
   renderAdminList();
   openBlockEditor(index + 1);
 }
-
 document.getElementById("addBlockBtn").addEventListener("click", () => {
   data.blocks.push(createEmptyBlock());
   saveData();
@@ -1079,13 +884,12 @@ document.getElementById("addBlockBtn").addEventListener("click", () => {
   openBlockEditor(data.blocks.length - 1);
 });
 
-document.getElementById("editTwitterUrl").addEventListener("change", (e) => {
+document.getElementById("editTwitterUrl").addEventListener("change", e => {
   data.twitterUrl = e.target.value.trim() || defaultData.twitterUrl;
   saveData();
   renderSite();
 });
-
-document.getElementById("editPurposeText").addEventListener("change", (e) => {
+document.getElementById("editPurposeText").addEventListener("change", e => {
   data.purpose[currentLang] = e.target.value;
   saveData();
   renderSite();
@@ -1099,13 +903,11 @@ function openBlockEditor(index) {
   updateLangTabsUI();
   loadBlockIntoEditor();
 }
-
 function updateLangTabsUI() {
   document.querySelectorAll("#editorLangTabs .lang-tab").forEach(btn => {
     btn.classList.toggle("active", btn.dataset.lang === editingLang);
   });
 }
-
 function loadBlockIntoEditor() {
   if (editingBlockIndex === null) return;
   const block = data.blocks[editingBlockIndex];
@@ -1114,7 +916,6 @@ function loadBlockIntoEditor() {
   document.getElementById("editBlockText").value = block.text?.[editingLang] || "";
   renderBlockPhotosAdmin();
 }
-
 document.querySelectorAll("#editorLangTabs .lang-tab").forEach(tab => {
   tab.addEventListener("click", () => {
     if (editingBlockIndex === null) return;
@@ -1124,7 +925,6 @@ document.querySelectorAll("#editorLangTabs .lang-tab").forEach(tab => {
     loadBlockIntoEditor();
   });
 });
-
 function saveEditorFieldsToMemory() {
   if (editingBlockIndex === null) return;
   const block = data.blocks[editingBlockIndex];
@@ -1135,7 +935,6 @@ function saveEditorFieldsToMemory() {
   block.title[editingLang] = document.getElementById("editBlockTitle").value;
   block.text[editingLang] = document.getElementById("editBlockText").value;
 }
-
 document.getElementById("syncAllLangsBtn").addEventListener("click", () => {
   if (editingBlockIndex === null) return;
   const block = data.blocks[editingBlockIndex];
@@ -1169,82 +968,81 @@ function renderBlockPhotosAdmin() {
         <button class="btn btn-danger" style="padding:4px 8px;font-size:12px;">Удалить слот</button>
       </div>
     `;
-    row.querySelector("input").addEventListener("change", (e) => {
-      ph.caption = e.target.value;
-      saveData();
-      renderSite();
+    row.querySelector("input").addEventListener("change", e => {
+      ph.caption = e.target.value; saveData(); renderSite();
     });
     row.querySelector("button").addEventListener("click", () => {
-      block.photos.splice(pIdx, 1);
-      saveData();
-      renderSite();
-      renderBlockPhotosAdmin();
+      block.photos.splice(pIdx, 1); saveData(); renderSite(); renderBlockPhotosAdmin();
     });
     container.appendChild(row);
   });
 }
-
 document.getElementById("addPhotoSlotBtn").addEventListener("click", () => {
   if (editingBlockIndex === null) return;
   const block = data.blocks[editingBlockIndex];
   if (!Array.isArray(block.photos)) block.photos = [];
   block.photos.push({ url: "", caption: "" });
-  saveData();
-  renderSite();
-  renderBlockPhotosAdmin();
+  saveData(); renderSite(); renderBlockPhotosAdmin();
 });
 
-document.getElementById("newPhotoInput").addEventListener("change", (e) => {
+document.getElementById("newPhotoInput").addEventListener("change", async e => {
   if (editingBlockIndex === null) return;
   const file = e.target.files[0];
   if (!file) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    const block = data.blocks[editingBlockIndex];
-    if (!Array.isArray(block.photos)) block.photos = [];
-    const emptySlot = block.photos.find(p => !p.url);
-    if (emptySlot) {
-      emptySlot.url = reader.result;
-    } else {
-      block.photos.push({ url: reader.result, caption: "" });
+
+  const block = data.blocks[editingBlockIndex];
+  if (!Array.isArray(block.photos)) block.photos = [];
+  const emptySlot = block.photos.find(p => !p.url);
+
+  if (cloudMode) {
+    try {
+      const path = `${block.id || "photo"}-${Date.now()}-${file.name.replace(/\s+/g, "_")}`;
+      const { error } = await sb.storage.from(BACKEND_CONFIG.bucketName).upload(path, file);
+      if (error) throw error;
+      const { data: urlData } = sb.storage.from(BACKEND_CONFIG.bucketName).getPublicUrl(path);
+      const publicUrl = urlData.publicUrl;
+      if (emptySlot) emptySlot.url = publicUrl;
+      else block.photos.push({ url: publicUrl, caption: "" });
+      saveData(); renderSite(); renderBlockPhotosAdmin();
+    } catch (err) {
+      alert("Ошибка загрузки фото: " + err.message);
     }
-    saveData();
-    renderSite();
-    renderBlockPhotosAdmin();
-    e.target.value = "";
-  };
-  reader.readAsDataURL(file);
+  } else {
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (emptySlot) emptySlot.url = reader.result;
+      else block.photos.push({ url: reader.result, caption: "" });
+      saveData(); renderSite(); renderBlockPhotosAdmin();
+    };
+    reader.readAsDataURL(file);
+  }
+  e.target.value = "";
 });
 
 document.getElementById("saveBlockBtn").addEventListener("click", () => {
   if (editingBlockIndex === null) return;
   saveEditorFieldsToMemory();
   data.blocks[editingBlockIndex].onlyRu = document.getElementById("editOnlyRu").value === "yes";
-  saveData();
-  renderSite();
-  renderAdminList();
+  saveData(); renderSite(); renderAdminList();
   blockEditor.style.display = "none";
   editingBlockIndex = null;
 });
-
 document.getElementById("closeBlockEditorBtn").addEventListener("click", () => {
   blockEditor.style.display = "none";
   editingBlockIndex = null;
 });
-
 document.getElementById("deleteBlockBtn").addEventListener("click", () => {
   if (editingBlockIndex === null) return;
   if (!confirm("Удалить этот блок?")) return;
   data.blocks.splice(editingBlockIndex, 1);
-  saveData();
-  renderSite();
-  renderAdminList();
+  saveData(); renderSite(); renderAdminList();
   blockEditor.style.display = "none";
   editingBlockIndex = null;
 });
 
-document.getElementById("logoutAdminBtn").addEventListener("click", () => {
+document.getElementById("logoutAdminBtn").addEventListener("click", async () => {
   isAdmin = false;
+  if (cloudMode) { try { await sb.auth.signOut(); } catch {} }
   toggleAdminPanel(false);
 });
 
@@ -1252,37 +1050,58 @@ document.getElementById("exportJsonBtn").addEventListener("click", () => {
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
-  a.href = url;
-  a.download = "ridi-instructions-data.json";
-  a.click();
+  a.href = url; a.download = "ridi-instructions-data.json"; a.click();
   URL.revokeObjectURL(url);
 });
-
 document.getElementById("importJsonBtn").addEventListener("click", () => {
   document.getElementById("importJsonInput").click();
 });
-
-document.getElementById("importJsonInput").addEventListener("change", (e) => {
-  const file = e.target.files[0];
-  if (!file) return;
+document.getElementById("importJsonInput").addEventListener("change", e => {
+  const file = e.target.files[0]; if (!file) return;
   const reader = new FileReader();
   reader.onload = () => {
     try {
       const imported = JSON.parse(reader.result);
       if (!imported.blocks) throw new Error("Invalid format");
       data = imported;
-      saveData();
-      renderSite();
-      renderAdminList();
+      saveData(); renderSite(); renderAdminList();
       alert("Данные импортированы");
-    } catch (err) {
-      alert("Ошибка импорта: " + err.message);
-    }
+    } catch (err) { alert("Ошибка импорта: " + err.message); }
   };
   reader.readAsText(file);
 });
 
-renderSite();
+/*******************************************************
+ * СТАРТ
+ *******************************************************/
+async function init() {
+  initSupabase();
+
+  // Сначала пробуем облако
+  let cloudData = null;
+  if (cloudMode) cloudData = await loadDataFromSupabase();
+
+  if (cloudData && cloudData.blocks) {
+    data = cloudData;
+  } else {
+    data = loadLocalData();
+  }
+
+  // Пробуем восстановить сессию Supabase
+  if (cloudMode) {
+    try {
+      const { data: sess } = await sb.auth.getSession();
+      if (sess && sess.session) {
+        isAdmin = true;
+      }
+    } catch {}
+  }
+
+  renderSite();
+  updateCloudStatusUI();
+}
+
+init();
 </script>
 </body>
 </html>
