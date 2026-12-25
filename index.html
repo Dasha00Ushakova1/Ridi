@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -428,8 +427,14 @@
     <div class="form-row">
       <label>Фото в блоке</label>
       <div id="blockPhotosAdmin" style="display:flex;flex-direction:column;gap:8px;margin-bottom:8px;"></div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">
+        Выберите файл или вставьте картинку/скриншот из буфера (Ctrl+V).
+      </div>
       <input type="file" id="newPhotoInput" accept="image/*" />
-      <div style="margin-top:6px;">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+        <button class="btn btn-secondary" id="pastePhotoBtn" type="button" style="font-size:12px;padding:6px 9px;">
+          Вставить из буфера (Ctrl+V)
+        </button>
         <button class="btn btn-secondary" id="addPhotoSlotBtn" type="button" style="font-size:12px;padding:6px 9px;">
           + Добавить пустой слот под фото
         </button>
@@ -1262,6 +1267,60 @@ document.getElementById("saveBlockTranslateBtn").addEventListener("click", async
   }
 });
 
+/* ===== ФОТО: ВЫБОР ФАЙЛА, ВСТАВКА ИЗ БУФЕРА, ЗАГРУЗКА ===== */
+async function uploadPhotoFile(file) {
+  if (!file || !file.type || !file.type.startsWith("image/")) {
+    alert("Можно вставить только изображение (PNG/JPG/WEBP/GIF).");
+    return;
+  }
+  if (editingBlockIndex === null) {
+    alert("Сначала нажмите «Ред.» на нужном блоке, затем вставляйте фото.");
+    return;
+  }
+
+  const block = data.blocks[editingBlockIndex];
+  if (!Array.isArray(block.photos)) block.photos = [];
+  const emptySlot = block.photos.find(p => !p.url);
+
+  const ext = (file.type.split("/")[1] || "png").replace("jpeg", "jpg");
+  const safeName = (file.name && file.name !== "image.png" ? file.name : `pasted-${Date.now()}.${ext}`)
+    .replace(/[^\w.\-]+/g, "_");
+
+  blockStatus.textContent = "Загружаю фото...";
+
+  if (cloudMode) {
+    try {
+      const path = `${block.id || "photo"}-${Date.now()}-${safeName}`;
+      const { error } = await sb.storage.from(BACKEND_CONFIG.bucketName).upload(path, file);
+      if (error) throw error;
+      const { data: urlData } = sb.storage.from(BACKEND_CONFIG.bucketName).getPublicUrl(path);
+      const publicUrl = urlData.publicUrl;
+      if (emptySlot) emptySlot.url = publicUrl;
+      else block.photos.push({ url: publicUrl, caption: "" });
+      const ok = await saveData(false);
+      renderSite();
+      renderBlockPhotosAdmin();
+      blockStatus.textContent = ok
+        ? "Фото загружено и сохранено в облако."
+        : "Фото загружено, но не удалось сохранить данные в облако.";
+    } catch (err) {
+      blockStatus.textContent = "Ошибка загрузки фото: " + err.message;
+      alert("Ошибка загрузки фото: " + err.message);
+    }
+  } else {
+    const reader = new FileReader();
+    reader.onload = async () => {
+      if (emptySlot) emptySlot.url = reader.result;
+      else block.photos.push({ url: reader.result, caption: "" });
+      await saveData(false);
+      renderSite();
+      renderBlockPhotosAdmin();
+      blockStatus.textContent = "Фото добавлено локально.";
+    };
+    reader.readAsDataURL(file);
+  }
+}
+
 function renderBlockPhotosAdmin() {
   const container = document.getElementById("blockPhotosAdmin");
   container.innerHTML = "";
@@ -1274,6 +1333,7 @@ function renderBlockPhotosAdmin() {
     row.style.cssText = "border:1px solid var(--border);padding:8px;border-radius:7px;background:#f8fbff;";
     row.innerHTML = `
       <div style="font-size:12px;margin-bottom:5px;">Фото #${pIdx + 1} ${ph.url ? "(загружено)" : "(пустой слот)"}</div>
+      ${ph.url ? `<img src="${ph.url}" alt="" style="max-width:100%;max-height:90px;border-radius:6px;display:block;margin-bottom:6px;border:1px solid var(--border);" />` : ""}
       <input type="text" placeholder="Подпись к фото" value="${escapeHtml(ph.caption || "")}" style="width:100%;padding:6px;border:1px solid #cbd5e1;border-radius:6px;margin-bottom:6px;" />
       <div style="display:flex;gap:6px;">
         <button class="btn btn-danger" style="padding:4px 8px;font-size:12px;">Удалить слот</button>
@@ -1305,41 +1365,63 @@ document.getElementById("addPhotoSlotBtn").addEventListener("click", async () =>
 });
 
 document.getElementById("newPhotoInput").addEventListener("change", async e => {
-  if (editingBlockIndex === null) return;
   const file = e.target.files[0];
   if (!file) return;
-
-  const block = data.blocks[editingBlockIndex];
-  if (!Array.isArray(block.photos)) block.photos = [];
-  const emptySlot = block.photos.find(p => !p.url);
-
-  if (cloudMode) {
-    try {
-      const path = `${block.id || "photo"}-${Date.now()}-${file.name.replace(/\s+/g, "_")}`;
-      const { error } = await sb.storage.from(BACKEND_CONFIG.bucketName).upload(path, file);
-      if (error) throw error;
-      const { data: urlData } = sb.storage.from(BACKEND_CONFIG.bucketName).getPublicUrl(path);
-      const publicUrl = urlData.publicUrl;
-      if (emptySlot) emptySlot.url = publicUrl;
-      else block.photos.push({ url: publicUrl, caption: "" });
-      await saveData(true);
-      renderSite();
-      renderBlockPhotosAdmin();
-    } catch (err) {
-      alert("Ошибка загрузки фото: " + err.message);
-    }
-  } else {
-    const reader = new FileReader();
-    reader.onload = async () => {
-      if (emptySlot) emptySlot.url = reader.result;
-      else block.photos.push({ url: reader.result, caption: "" });
-      await saveData(false);
-      renderSite();
-      renderBlockPhotosAdmin();
-    };
-    reader.readAsDataURL(file);
-  }
+  await uploadPhotoFile(file);
   e.target.value = "";
+});
+
+document.getElementById("pastePhotoBtn").addEventListener("click", async () => {
+  if (editingBlockIndex === null) {
+    alert("Сначала нажмите «Ред.» на нужном блоке, затем вставляйте фото.");
+    return;
+  }
+  if (!navigator.clipboard || !navigator.clipboard.read) {
+    alert("Браузер не поддерживает кнопку чтения буфера. Просто нажмите Ctrl+V (или Cmd+V на Mac) при открытом редакторе блока.");
+    return;
+  }
+  try {
+    const items = await navigator.clipboard.read();
+    for (const item of items) {
+      const imageType = item.types.find(t => t.startsWith("image/"));
+      if (imageType) {
+        const blob = await item.getType(imageType);
+        const ext = (imageType.split("/")[1] || "png").replace("jpeg", "jpg");
+        const file = new File([blob], `pasted-${Date.now()}.${ext}`, { type: imageType });
+        await uploadPhotoFile(file);
+        return;
+      }
+    }
+    alert("В буфере обмена нет изображения. Скопируйте картинку или скриншот и попробуйте снова.");
+  } catch (err) {
+    alert("Не удалось прочитать буфер обмена: " + err.message + "\nНажмите Ctrl+V прямо в панели админки (при открытом блоке).");
+  }
+});
+
+/* Глобальная вставка изображения через Ctrl+V */
+document.addEventListener("paste", async e => {
+  if (!isAdmin || editingBlockIndex === null) return;
+  const cd = e.clipboardData;
+  if (!cd) return;
+  const items = cd.items || [];
+  let imageFile = null;
+  for (let i = 0; i < items.length; i++) {
+    const it = items[i];
+    if (it.kind === "file" && it.type && it.type.startsWith("image/")) {
+      imageFile = it.getAsFile();
+      break;
+    }
+  }
+  if (!imageFile) return;
+
+  const target = e.target;
+  const isTextField = target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA");
+  const hasText = cd.types && Array.from(cd.types).includes("text/plain");
+  if (isTextField && hasText) {
+    return; // обычный текст в поле — не мешаем
+  }
+  e.preventDefault();
+  await uploadPhotoFile(imageFile);
 });
 
 document.getElementById("closeBlockEditorBtn").addEventListener("click", () => {
