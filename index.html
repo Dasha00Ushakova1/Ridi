@@ -966,26 +966,14 @@ document.getElementById("adminPassword").addEventListener("keydown", e => {
 });
 
 async function tryLogin() {
-  const email = document.getElementById("adminEmail").value.trim();
   const pass = document.getElementById("adminPassword").value;
 
-  if (cloudMode) {
-    if (!email) { alert("Введите email администратора"); return; }
-    const { error } = await sb.auth.signInWithPassword({
-      email, password: pass
-    });
-    if (error) { alert("Неверный email или пароль: " + error.message); return; }
+  if (pass === BACKEND_CONFIG.adminPassword) {
     isAdmin = true;
     document.getElementById("loginModal").classList.remove("open");
     toggleAdminPanel(true);
   } else {
-    if (pass === BACKEND_CONFIG.adminPassword) {
-      isAdmin = true;
-      document.getElementById("loginModal").classList.remove("open");
-      toggleAdminPanel(true);
-    } else {
-      alert("Неверный пароль");
-    }
+    alert("Неверный пароль");
   }
 }
 
