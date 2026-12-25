@@ -224,6 +224,11 @@
       min-height: 38px;
     }
 
+    button.btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
     .btn-primary { background: var(--blue); color: #fff; }
     .btn-secondary { background: #edf4fb; color: var(--blue-dark); }
     .btn-danger { background: #fee2e2; color: var(--danger); }
@@ -272,13 +277,11 @@
       background: #fff7ed; color: #9a3412; border: 1px solid #fed7aa;
     }
 
-    .check-row {
-      display: flex; align-items: flex-start; gap: 8px;
-      font-size: 13px; font-weight: 500; color: #334155;
-      margin: 8px 0;
-    }
-    .check-row input[type="checkbox"] {
-      width: 18px; height: 18px; flex-shrink: 0; margin-top: 2px;
+    .status-line {
+      font-size: 12px;
+      color: var(--blue-dark);
+      margin-top: 6px;
+      min-height: 16px;
     }
 
     @media (max-width: 768px) {
@@ -469,7 +472,7 @@
   <h3 style="font-size:18px;margin-bottom:10px;">Admin Panel</h3>
   <div class="cloud-status" id="cloudStatus"></div>
   <div class="admin-banner">
-    Редактируйте любые тексты и блоки. Кнопка «Сохранить для всех» отправляет изменения в облако Supabase — их увидят все пользователи.
+    Редактируй текст на нужном языке. «Сохранить и перевести на все языки» — автоматически переведёт введённый текст на остальные 5 языков и сохранит для всех в облако.
   </div>
 
   <div class="form-row">
@@ -490,28 +493,27 @@
     <input type="text" id="editHeaderDisclaimer" />
   </div>
   <div class="form-row">
-    <label>Вступительный текст («Так как я сама из России...»)</label>
+    <label>Вступительный текст</label>
     <textarea id="editIntroText" style="min-height:70px;"></textarea>
   </div>
   <div class="form-row">
-    <label>Текст обратной связи («Есть вопросы...»)</label>
+    <label>Текст обратной связи</label>
     <input type="text" id="editFeedbackText" />
   </div>
   <div class="form-row">
-    <label>Текст синей плашки («Цель сайта + Turning»)</label>
+    <label>Текст синей плашки</label>
     <textarea id="editPurposeText" style="min-height:70px;"></textarea>
   </div>
 
-  <label class="check-row">
-    <input type="checkbox" id="syncGeneralAllLangs" />
-    <span>Применить эти общие тексты ко всем языкам (EN/RU/KO/TH/ES/PT)</span>
-  </label>
-
-  <div class="form-row">
-    <button class="btn btn-primary" id="saveGeneralTextsBtn" type="button" style="width:100%;">
-      Сохранить общие тексты для всех (в облако)
+  <div class="btn-row" style="justify-content:stretch; gap:8px;">
+    <button class="btn btn-secondary" id="saveGeneralCurrentBtn" type="button" style="flex:1;">
+      Сохранить только этот язык
+    </button>
+    <button class="btn btn-primary" id="saveGeneralTranslateBtn" type="button" style="flex:1;">
+      Сохранить и перевести на все языки
     </button>
   </div>
+  <div class="status-line" id="generalStatus"></div>
 
   <hr style="margin:14px 0;border:none;border-top:1px solid var(--border);" />
 
@@ -554,11 +556,6 @@
       <textarea id="editBlockText"></textarea>
     </div>
 
-    <label class="check-row">
-      <input type="checkbox" id="syncBlockAllLangsCheck" />
-      <span>Применить этот текст ко всем языкам (скопировать с текущего языка на EN/RU/KO/TH/ES/PT)</span>
-    </label>
-
     <div class="form-row">
       <label>Фото в блоке</label>
       <div id="blockPhotosAdmin" style="display:flex;flex-direction:column;gap:8px;margin-bottom:8px;"></div>
@@ -570,11 +567,19 @@
       </div>
     </div>
 
-    <div class="btn-row">
+    <div class="btn-row" style="justify-content:space-between;">
       <button class="btn btn-danger" id="deleteBlockBtn" type="button">Удалить</button>
       <button class="btn btn-secondary" id="closeBlockEditorBtn" type="button">Закрыть</button>
-      <button class="btn btn-primary" id="saveBlockBtn" type="button">Сохранить для всех (в облако)</button>
     </div>
+    <div class="btn-row" style="justify-content:stretch; gap:8px; margin-top:10px;">
+      <button class="btn btn-secondary" id="saveBlockCurrentBtn" type="button" style="flex:1;">
+        Сохранить только этот язык
+      </button>
+      <button class="btn btn-primary" id="saveBlockTranslateBtn" type="button" style="flex:1;">
+        Сохранить и перевести на все языки
+      </button>
+    </div>
+    <div class="status-line" id="blockStatus"></div>
   </div>
 
   <hr style="margin:18px 0;border:none;border-top:1px solid var(--border);" />
@@ -582,6 +587,11 @@
     <button class="btn btn-secondary" id="exportJsonBtn" type="button">Экспорт JSON</button>
     <button class="btn btn-secondary" id="importJsonBtn" type="button">Импорт JSON</button>
     <input type="file" id="importJsonInput" accept="application/json" style="display:none;" />
+  </div>
+  <div class="btn-row" style="margin-top:10px;">
+    <button class="btn btn-danger" id="resetDefaultsBtn" type="button" style="width:100%;">
+      Сбросить к стандартным переводам
+    </button>
   </div>
   <div class="btn-row" style="margin-top:10px;">
     <button class="btn btn-danger" id="logoutAdminBtn" type="button" style="width:100%;">Выйти из админки</button>
@@ -817,6 +827,8 @@ const purposeBox = document.getElementById("purposeBox");
 const twitterFooterLink = document.getElementById("twitterFooterLink");
 const cloudStatus = document.getElementById("cloudStatus");
 const generalLangLabel = document.getElementById("generalLangLabel");
+const generalStatus = document.getElementById("generalStatus");
+const blockStatus = document.getElementById("blockStatus");
 
 function initSupabase() {
   if (BACKEND_CONFIG.supabaseUrl && BACKEND_CONFIG.supabaseAnonKey) {
@@ -862,7 +874,7 @@ async function loadDataFromSupabase() {
 
 async function saveDataToSupabase(showAlert = false) {
   if (!sb) {
-    if (showAlert) alert("Supabase не настроен (нет URL/ключа).");
+    if (showAlert) alert("Supabase не настроен.");
     return false;
   }
   try {
@@ -902,6 +914,53 @@ async function saveData(showAlert = false) {
   }
   if (showAlert) alert("Сохранено локально в этом браузере.");
   return true;
+}
+
+/* ================= АВТОПЕРЕВОД ================= */
+async function translateLine(line, from, to) {
+  if (!line || !line.trim()) return line;
+  if (from === to) return line;
+
+  // 1) Google Translate gtx endpoint
+  try {
+    const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${encodeURIComponent(from)}&tl=${encodeURIComponent(to)}&dt=t&q=${encodeURIComponent(line)}`;
+    const res = await fetch(url);
+    if (res.ok) {
+      const json = await res.json();
+      if (Array.isArray(json) && Array.isArray(json[0])) {
+        return json[0].map(x => x[0]).join("");
+      }
+    }
+  } catch (e) {}
+
+  // 2) Fallback MyMemory
+  try {
+    const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(line)}&langpair=${encodeURIComponent(from)}|${encodeURIComponent(to)}`;
+    const res = await fetch(url);
+    if (res.ok) {
+      const json = await res.json();
+      if (json && json.responseData && json.responseData.translatedText) {
+        return json.responseData.translatedText;
+      }
+    }
+  } catch (e) {}
+
+  return line;
+}
+
+async function translateText(text, from, to) {
+  if (!text || !text.trim()) return text;
+  if (from === to) return text;
+  const lines = text.split("\n");
+  const out = [];
+  for (const line of lines) {
+    if (!line.trim()) {
+      out.push(line);
+    } else {
+      out.push(await translateLine(line, from, to));
+    }
+  }
+  return out.join("\n");
 }
 
 function t(obj) {
@@ -1111,34 +1170,65 @@ document.getElementById("editTwitterUrl").addEventListener("change", async e => 
   renderSite();
 });
 
-document.getElementById("saveGeneralTextsBtn").addEventListener("click", async () => {
-  const subtitleVal = document.getElementById("editHeaderSubtitle").value;
-  const disclaimerVal = document.getElementById("editHeaderDisclaimer").value;
-  const introVal = document.getElementById("editIntroText").value;
-  const feedbackVal = document.getElementById("editFeedbackText").value;
-  const purposeVal = document.getElementById("editPurposeText").value;
-  const syncAll = document.getElementById("syncGeneralAllLangs").checked;
+/* СОХРАНЕНИЕ ОБЩИХ ТЕКСТОВ */
+function getGeneralValues() {
+  return {
+    subtitle: document.getElementById("editHeaderSubtitle").value,
+    disclaimer: document.getElementById("editHeaderDisclaimer").value,
+    intro: document.getElementById("editIntroText").value,
+    feedback: document.getElementById("editFeedbackText").value,
+    purpose: document.getElementById("editPurposeText").value
+  };
+}
 
-  if (syncAll) {
-    LANGS.forEach(l => {
-      data.header.subtitle[l] = subtitleVal;
-      data.header.disclaimer[l] = disclaimerVal;
-      data.intro[l] = introVal;
-      data.feedback[l] = feedbackVal;
-      data.purpose[l] = purposeVal;
-    });
-  } else {
-    data.header.subtitle[currentLang] = subtitleVal;
-    data.header.disclaimer[currentLang] = disclaimerVal;
-    data.intro[currentLang] = introVal;
-    data.feedback[currentLang] = feedbackVal;
-    data.purpose[currentLang] = purposeVal;
-  }
+function applyGeneralValuesForLang(lang, vals) {
+  data.header.subtitle[lang] = vals.subtitle;
+  data.header.disclaimer[lang] = vals.disclaimer;
+  data.intro[lang] = vals.intro;
+  data.feedback[lang] = vals.feedback;
+  data.purpose[lang] = vals.purpose;
+}
 
+document.getElementById("saveGeneralCurrentBtn").addEventListener("click", async () => {
+  const vals = getGeneralValues();
+  applyGeneralValuesForLang(currentLang, vals);
   renderSite();
+  generalStatus.textContent = "Сохраняю...";
   await saveData(true);
+  generalStatus.textContent = "Сохранено только для " + currentLang.toUpperCase();
 });
 
+document.getElementById("saveGeneralTranslateBtn").addEventListener("click", async () => {
+  const btn = document.getElementById("saveGeneralTranslateBtn");
+  const vals = getGeneralValues();
+  const from = currentLang;
+  applyGeneralValuesForLang(from, vals);
+
+  btn.disabled = true;
+  generalStatus.textContent = "Перевожу на остальные языки, подождите...";
+
+  try {
+    for (const lang of LANGS) {
+      if (lang === from) continue;
+      generalStatus.textContent = `Перевожу на ${lang.toUpperCase()}...`;
+      data.header.subtitle[lang] = await translateText(vals.subtitle, from, lang);
+      data.header.disclaimer[lang] = await translateText(vals.disclaimer, from, lang);
+      data.intro[lang] = await translateText(vals.intro, from, lang);
+      data.feedback[lang] = await translateText(vals.feedback, from, lang);
+      data.purpose[lang] = await translateText(vals.purpose, from, lang);
+    }
+    renderSite();
+    generalStatus.textContent = "Сохраняю в облако...";
+    await saveData(true);
+    generalStatus.textContent = "Готово! Текст переведён и сохранён для всех языков.";
+  } catch (err) {
+    generalStatus.textContent = "Ошибка перевода: " + err.message;
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+/* РЕДАКТИРОВАНИЕ БЛОКОВ */
 function openBlockEditor(index) {
   if (editingBlockIndex !== null && editingBlockIndex !== index) {
     saveEditorFieldsToMemory();
@@ -1146,8 +1236,8 @@ function openBlockEditor(index) {
   editingBlockIndex = index;
   editingLang = currentLang;
   blockEditor.style.display = "block";
+  blockStatus.textContent = "";
   document.getElementById("editOnlyRu").value = data.blocks[index].onlyRu ? "yes" : "no";
-  document.getElementById("syncBlockAllLangsCheck").checked = false;
   updateLangTabsUI();
   loadBlockIntoEditor();
   blockEditor.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -1191,20 +1281,57 @@ function saveEditorFieldsToMemory() {
   block.text[editingLang] = document.getElementById("editBlockText").value;
 }
 
-document.getElementById("syncAllLangsBtn")?.addEventListener("click", async () => {
+function getBlockEditorValues() {
+  return {
+    badge: document.getElementById("editBlockBadge").value,
+    title: document.getElementById("editBlockTitle").value,
+    text: document.getElementById("editBlockText").value
+  };
+}
+
+document.getElementById("saveBlockCurrentBtn").addEventListener("click", async () => {
   if (editingBlockIndex === null) return;
   saveEditorFieldsToMemory();
   const block = data.blocks[editingBlockIndex];
-  const badgeVal = block.badge[editingLang] || "";
-  const titleVal = block.title[editingLang] || "";
-  const textVal = block.text[editingLang] || "";
-  LANGS.forEach(l => {
-    block.badge[l] = badgeVal;
-    block.title[l] = titleVal;
-    block.text[l] = textVal;
-  });
+  block.onlyRu = document.getElementById("editOnlyRu").value === "yes";
   renderSite();
+  renderAdminList();
+  blockStatus.textContent = "Сохраняю...";
   await saveData(true);
+  blockStatus.textContent = "Сохранено только для " + editingLang.toUpperCase();
+});
+
+document.getElementById("saveBlockTranslateBtn").addEventListener("click", async () => {
+  if (editingBlockIndex === null) return;
+  const btn = document.getElementById("saveBlockTranslateBtn");
+  const block = data.blocks[editingBlockIndex];
+  saveEditorFieldsToMemory();
+
+  const from = editingLang;
+  const vals = getBlockEditorValues();
+
+  btn.disabled = true;
+  blockStatus.textContent = "Перевожу на остальные языки, подождите...";
+
+  try {
+    for (const lang of LANGS) {
+      if (lang === from) continue;
+      blockStatus.textContent = `Перевожу на ${lang.toUpperCase()}...`;
+      block.badge[lang] = await translateText(vals.badge, from, lang);
+      block.title[lang] = await translateText(vals.title, from, lang);
+      block.text[lang] = await translateText(vals.text, from, lang);
+    }
+    block.onlyRu = document.getElementById("editOnlyRu").value === "yes";
+    renderSite();
+    renderAdminList();
+    blockStatus.textContent = "Сохраняю в облако...";
+    await saveData(true);
+    blockStatus.textContent = "Готово! Блок переведён и сохранён для всех языков.";
+  } catch (err) {
+    blockStatus.textContent = "Ошибка перевода: " + err.message;
+  } finally {
+    btn.disabled = false;
+  }
 });
 
 function renderBlockPhotosAdmin() {
@@ -1271,7 +1398,7 @@ document.getElementById("newPhotoInput").addEventListener("change", async e => {
       renderSite();
       renderBlockPhotosAdmin();
     } catch (err) {
-      alert("Ошибка загрузки фото: " + err.message + "\nПроверьте политики Storage в Supabase.");
+      alert("Ошибка загрузки фото: " + err.message);
     }
   } else {
     const reader = new FileReader();
@@ -1285,28 +1412,6 @@ document.getElementById("newPhotoInput").addEventListener("change", async e => {
     reader.readAsDataURL(file);
   }
   e.target.value = "";
-});
-
-document.getElementById("saveBlockBtn").addEventListener("click", async () => {
-  if (editingBlockIndex === null) return;
-  saveEditorFieldsToMemory();
-  const block = data.blocks[editingBlockIndex];
-  if (document.getElementById("syncBlockAllLangsCheck").checked) {
-    const badgeVal = block.badge[editingLang] || "";
-    const titleVal = block.title[editingLang] || "";
-    const textVal = block.text[editingLang] || "";
-    LANGS.forEach(l => {
-      block.badge[l] = badgeVal;
-      block.title[l] = titleVal;
-      block.text[l] = textVal;
-    });
-  }
-  block.onlyRu = document.getElementById("editOnlyRu").value === "yes";
-  renderSite();
-  renderAdminList();
-  await saveData(true);
-  blockEditor.style.display = "none";
-  editingBlockIndex = null;
 });
 
 document.getElementById("closeBlockEditorBtn").addEventListener("click", () => {
@@ -1323,6 +1428,16 @@ document.getElementById("deleteBlockBtn").addEventListener("click", async () => 
   await saveData(true);
   blockEditor.style.display = "none";
   editingBlockIndex = null;
+});
+
+/* СБРОС К БАЗОВЫМ ПЕРЕВОДАМ */
+document.getElementById("resetDefaultsBtn").addEventListener("click", async () => {
+  if (!confirm("Сбросить все тексты и переводы к исходным значениям из кода?")) return;
+  data = JSON.parse(JSON.stringify(defaultData));
+  renderSite();
+  renderAdminList();
+  loadGeneralFieldsForCurrentLang();
+  await saveData(true);
 });
 
 document.getElementById("logoutAdminBtn").addEventListener("click", () => {
