@@ -76,13 +76,6 @@
 
     .disclaimer { color: var(--muted); font-size: 12px; font-weight: 500; margin-top: 8px; }
 
-    .purpose-banner { max-width: 980px; margin: 0 auto; padding: 0 20px 14px; }
-
-    .purpose-box {
-      background: var(--blue-soft); border: 1px solid #cce6ff;
-      border-radius: 10px; padding: 11px 14px; font-size: 14px; color: #164e78;
-    }
-
     .lang-select {
       appearance: none; background: #fff;
       border: 1.5px solid var(--blue); color: var(--blue-dark);
@@ -94,6 +87,18 @@
     }
 
     main { max-width: 860px; margin: 28px auto 64px; padding: 0 20px; }
+
+    /* Синее окошко теперь внутри main, перед intro-card */
+    .purpose-box {
+      background: var(--blue-soft);
+      border: 1px solid #cce6ff;
+      border-radius: 10px;
+      padding: 14px 18px;
+      font-size: 14.5px;
+      color: #164e78;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 8px rgba(15,60,110,0.04);
+    }
 
     .intro-card {
       background: var(--card); border: 1px solid var(--border);
@@ -276,7 +281,7 @@
       }
 
       .header-top {
-        padding: 14px 14px 10px;
+        padding: 14px 14px 12px;
         gap: 10px;
         flex-direction: column;
         align-items: stretch;
@@ -295,12 +300,16 @@
         margin-top: 2px;
       }
 
-      .purpose-banner { padding: 0 14px 12px; }
-      .purpose-box { font-size: 13.5px; padding: 10px 12px; }
-
       main {
         margin: 16px auto 44px;
         padding: 0 12px;
+      }
+
+      .purpose-box {
+        font-size: 13.5px;
+        padding: 11px 13px;
+        margin-bottom: 12px;
+        border-radius: 10px;
       }
 
       .intro-card {
@@ -350,7 +359,6 @@
         bottom: 10px; right: 10px;
       }
 
-      /* Модалка и админка на мобильных */
       .modal {
         padding: 18px 16px;
         border-radius: 10px;
@@ -362,7 +370,6 @@
         border-left: none;
       }
 
-      /* 16px против автозума iOS Safari */
       .form-row input[type="text"],
       .form-row input[type="password"],
       .form-row input[type="email"],
@@ -385,13 +392,8 @@
         min-height: 36px;
       }
 
-      .admin-block-row {
-        gap: 6px;
-      }
-
-      .admin-block-row button.btn {
-        flex: 1 1 auto;
-      }
+      .admin-block-row { gap: 6px; }
+      .admin-block-row button.btn { flex: 1 1 auto; }
     }
 
     @media (max-width: 380px) {
@@ -420,21 +422,22 @@
       <option value="pt">PT — Português (BR)</option>
     </select>
   </div>
-  <div class="purpose-banner">
-    <div class="purpose-box" id="purposeBox"></div>
-  </div>
 </header>
 
 <main>
+  <!-- Синее окошко теперь здесь, прямо перед интро -->
+  <div class="purpose-box" id="purposeBox"></div>
+
   <div class="intro-card"><p id="introText"></p></div>
   <div class="steps-container" id="stepsContainer"></div>
+
   <div class="feedback-box">
     <p id="feedbackText"></p>
-    <a class="twitter-btn" id="twitterFooterLink" href="https://x.com/apttr63926" target="_blank" rel="noopener">
+    <a class="twitter-btn" id="twitterFooterLink" href="https://x.com/apttr63926" target="_blank" rel="noopener" aria-label="Twitter">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
         <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
       </svg>
-      <span id="twitterHandleText">@apttr63926</span>
+      <span>Twitter</span>
     </a>
   </div>
 </main>
@@ -543,9 +546,6 @@
 </aside>
 
 <script>
-/*******************************************************
- * КОНФИГ БЭКЕНДА — ЗАПОЛНИ ПОСЛЕ НАСТРОЙКИ SUPABASE
- *******************************************************/
 const BACKEND_CONFIG = {
   supabaseUrl: "",
   supabaseAnonKey: "",
@@ -747,7 +747,7 @@ const defaultData = {
         en: "This block is shown only in the Russian version.",
         ru: "Этот блок отображается только в русской версии. Сюда нужно вставить твой точный текст про российские варианты оплаты и карту Россельхозбанка (пришли мне недостающие страницы PDF — вставлю слово в слово).",
         ko: "이 블록은 러시아어 버전에서만 표시됩니다.",
-        th: "บล็อกนี้แสดงเฉพาะในเวอร์ชันภาษารัสเซียเท่านั้น",
+        th: "บล็อกนี้แสดงเฉพาะเวอร์ชันภาษารัสเซียเท่านั้น",
         es: "Este bloque se muestra solo en la versión en ruso.",
         pt: "Este bloco é exibido apenas na versão em russo."
       },
@@ -772,7 +772,6 @@ const headerSubtitle = document.getElementById("headerSubtitle");
 const headerDisclaimer = document.getElementById("headerDisclaimer");
 const purposeBox = document.getElementById("purposeBox");
 const twitterFooterLink = document.getElementById("twitterFooterLink");
-const twitterHandleText = document.getElementById("twitterHandleText");
 const cloudStatus = document.getElementById("cloudStatus");
 
 function initSupabase() {
@@ -860,14 +859,6 @@ function linkify(text) {
     '<a href="$1" target="_blank" rel="noopener">$1</a>');
 }
 
-function formatHandle(url) {
-  try {
-    const u = new URL(url);
-    const h = u.pathname.replace(/^\//, "");
-    return h ? "@" + h : "@apttr63926";
-  } catch { return "@apttr63926"; }
-}
-
 function renderSite() {
   langSelect.value = currentLang;
   headerSubtitle.textContent = t(data.header.subtitle);
@@ -877,7 +868,6 @@ function renderSite() {
   feedbackText.textContent = t(data.feedback);
 
   twitterFooterLink.href = data.twitterUrl;
-  twitterHandleText.textContent = formatHandle(data.twitterUrl);
 
   stepsContainer.innerHTML = "";
 
